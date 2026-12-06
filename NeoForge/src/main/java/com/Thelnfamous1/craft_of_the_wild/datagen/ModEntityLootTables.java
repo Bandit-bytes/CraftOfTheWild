@@ -1,5 +1,6 @@
 package com.Thelnfamous1.craft_of_the_wild.datagen;
 
+import net.minecraft.core.HolderLookup;
 import com.Thelnfamous1.craft_of_the_wild.init.EntityInit;
 import com.Thelnfamous1.craft_of_the_wild.init.ItemInit;
 import com.Thelnfamous1.craft_of_the_wild.registration.RegistryObject;
@@ -21,8 +22,8 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import java.util.stream.Stream;
 
 public class ModEntityLootTables extends EntityLootSubProvider {
-    protected ModEntityLootTables() {
-        super(FeatureFlags.REGISTRY.allFlags());
+    protected ModEntityLootTables(HolderLookup.Provider registries) {
+        super(FeatureFlags.REGISTRY.allFlags(), registries);
     }
 
     @Override

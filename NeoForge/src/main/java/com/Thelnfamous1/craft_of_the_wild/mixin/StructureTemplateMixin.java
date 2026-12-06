@@ -679,7 +679,6 @@ package com.Thelnfamous1.craft_of_the_wild.mixin;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -699,7 +698,7 @@ public class StructureTemplateMixin
 {
     // Injects into StructureTemplate#placeEntities, inside the lambda of createEntityIgnoreException
     @Inject(method = "lambda$addEntitiesToWorld$5", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;moveTo(DDDFF)V", shift = At.Shift.AFTER))
-    private static void fixPaintingPlacement(StructurePlaceSettings placementIn, Vec3 vec3, ServerLevelAccessor level, CompoundTag compoundtag, Entity entity, CallbackInfo ci) {
+    private static void fixPaintingPlacement(StructurePlaceSettings placementIn, Vec3 vec3, ServerLevelAccessor level, Entity entity, CallbackInfo ci) {
         if (!(entity instanceof Painting painting)) {
             return;
         }
@@ -708,8 +707,9 @@ public class StructureTemplateMixin
         pos.set(painting.getPos());
         var variant = painting.getVariant().value();
 
-        var width = variant.getWidth() / 16;
-        var height = variant.getHeight() / 16;
+        // Painting variant sizes are in blocks since 1.21
+        var width = variant.width();
+        var height = variant.height();
         var direction = painting.getDirection();
 
         // paintings with an even height seem to always be moved upwards...

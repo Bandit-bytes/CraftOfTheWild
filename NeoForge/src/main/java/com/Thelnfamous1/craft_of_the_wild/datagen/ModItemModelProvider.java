@@ -9,12 +9,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.client.model.generators.ItemModelBuilder;
-import net.minecraftforge.client.model.generators.ItemModelProvider;
-import net.minecraftforge.client.model.generators.ModelFile;
-import net.minecraftforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
+import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.Locale;
 
@@ -138,11 +138,11 @@ public class ModItemModelProvider extends ItemModelProvider {
     }
 
     protected String getName(Item item) {
-        return getName(ForgeRegistries.ITEMS.getKey(item));
+        return getName(BuiltInRegistries.ITEM.getKey(item));
     }
 
     protected String getName(Block item) {
-        return getName(ForgeRegistries.BLOCKS.getKey(item));
+        return getName(BuiltInRegistries.BLOCK.getKey(item));
     }
 
     protected String getName(ResourceLocation item) {

@@ -1,5 +1,7 @@
 package com.Thelnfamous1.craft_of_the_wild.datagen;
 
+import java.util.Optional;
+import net.minecraft.core.Holder;
 import com.Thelnfamous1.craft_of_the_wild.Constants;
 import com.Thelnfamous1.craft_of_the_wild.compat.jade.AttackTypeComponentProvider;
 import com.Thelnfamous1.craft_of_the_wild.compat.jade.COTWJadePlugin;
@@ -8,7 +10,6 @@ import com.Thelnfamous1.craft_of_the_wild.entity.talus.StoneTalusAttackType;
 import com.Thelnfamous1.craft_of_the_wild.init.*;
 import com.Thelnfamous1.craft_of_the_wild.item.COTWRecordItem;
 import com.Thelnfamous1.craft_of_the_wild.recipe.PotionInfusionRecipe;
-import com.Thelnfamous1.craft_of_the_wild.util.COTWPaintingVariant;
 import com.google.common.collect.ImmutableMap;
 import com.Thelnfamous1.craft_of_the_wild.registration.RegistryObject;
 import net.minecraft.Util;
@@ -25,7 +26,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.common.data.LanguageProvider;
+import net.neoforged.neoforge.common.data.LanguageProvider;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
@@ -97,11 +98,10 @@ public class ModLangProvider extends LanguageProvider {
         add(ModAdventureAdvancements.DEFEAT_TWENTY_STONE_TALUS_DESCRIPTION, "Defeat 20 Stone Talus");
         add(ModAdventureAdvancements.TRADE_WITH_KILTON_TITLE, "What a deal?");
         add(ModAdventureAdvancements.TRADE_WITH_KILTON_DESCRIPTION, "Successfully trade with Kilton");
-        PaintingVariantInit.PAINTING_VARIANTS.getEntries().forEach(paintingVariantRegistryObject -> {
-            ResourceLocation id = paintingVariantRegistryObject.getId();
+        PaintingVariantInit.getPaintings().forEach(painting -> {
+            ResourceLocation id = painting.key().location();
             this.add(id.toLanguageKey("painting", "title"), checkReplace(id));
-            this.add(id.toLanguageKey("painting", "author"),
-                    paintingVariantRegistryObject.get() instanceof COTWPaintingVariant paintingVariant ? paintingVariant.getAuthor() : "Unknown");
+            this.add(id.toLanguageKey("painting", "author"), painting.author());
         });
         add("trinkets.slot.offhand.charm", "Charm");
         add(ItemInit.HYLIAN_HELMET.get().getDescriptionId() + ".alternate", "Pulled Down");
@@ -109,10 +109,10 @@ public class ModLangProvider extends LanguageProvider {
         this.add(ItemInit.MONSTER_CAKE.get().getDescriptionId() + ".infused", "Monster Cake of %s");
         this.add(ItemInit.MONSTER_STEW.get().getDescriptionId() + ".infused", "Monster Stew of %s");
         this.add(ItemInit.MONSTER_CAKE_SLICE.get().getDescriptionId() + ".infused", "Monster Cake Slice of %s");
-        for(Map.Entry<ResourceKey<Potion>, Potion> potionEntry : BuiltInRegistries.POTION.entrySet()){
-            ResourceLocation location = potionEntry.getKey().location();
+        for(Holder.Reference<Potion> potion : BuiltInRegistries.POTION.holders().toList()){
+            ResourceLocation location = potion.key().location();
             if(location.getNamespace().equals("minecraft")){
-                String potionName = potionEntry.getValue().getName("");
+                String potionName = Potion.getName(Optional.of(potion), "");
                 try{
                     ResourceLocation potionNameId = location.withPath(potionName);
                     this.add(Util.makeDescriptionId(PotionInfusionRecipe.POTION_EFFECT_TRANSLATION_KEY, potionNameId), checkReplace(potionNameId));

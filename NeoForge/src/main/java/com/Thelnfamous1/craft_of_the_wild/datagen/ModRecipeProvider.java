@@ -1,5 +1,8 @@
 package com.Thelnfamous1.craft_of_the_wild.datagen;
 
+import com.Thelnfamous1.craft_of_the_wild.recipe.PotionInfusionRecipe;
+import com.Thelnfamous1.craft_of_the_wild.recipe.AlternateArmorRecipe;
+import net.minecraft.core.HolderLookup;
 import com.Thelnfamous1.craft_of_the_wild.init.ItemInit;
 import com.Thelnfamous1.craft_of_the_wild.init.RecipeSerializerInit;
 import com.Thelnfamous1.craft_of_the_wild.util.COTWTags;
@@ -7,15 +10,15 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.world.item.Items;
 
-import java.util.function.Consumer;
+import java.util.concurrent.CompletableFuture;
 
 public class ModRecipeProvider extends RecipeProvider {
-    public ModRecipeProvider(PackOutput generator) {
-        super(generator);
+    public ModRecipeProvider(PackOutput generator, CompletableFuture<HolderLookup.Provider> registries) {
+        super(generator, registries);
     }
 
     @Override
-    protected void buildRecipes(Consumer<FinishedRecipe> recipeSaver) {
+    protected void buildRecipes(RecipeOutput recipeSaver) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ItemInit.EGG_PUDDING.get())
                 .requires(Items.EGG)
                 .requires(Items.MILK_BUCKET)
@@ -93,8 +96,8 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_leather", has(Items.LEATHER))
                 .save(recipeSaver);
 
-        SpecialRecipeBuilder.special(RecipeSerializerInit.ALTERNATE_ARMOR.get()).save(recipeSaver, String.valueOf(RecipeSerializerInit.ALTERNATE_ARMOR.getId()));
-        SpecialRecipeBuilder.special(RecipeSerializerInit.POTION_INFUSION.get()).save(recipeSaver, String.valueOf(RecipeSerializerInit.POTION_INFUSION.getId()));
+        SpecialRecipeBuilder.special(AlternateArmorRecipe::new).save(recipeSaver, RecipeSerializerInit.ALTERNATE_ARMOR.getId());
+        SpecialRecipeBuilder.special(PotionInfusionRecipe::new).save(recipeSaver, RecipeSerializerInit.POTION_INFUSION.getId());
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.PURPLE_DYE, 3).requires(ItemInit.MONSTER_EXTRACT.get())
                 .unlockedBy("has_monster_extract", has(ItemInit.MONSTER_EXTRACT.get())).save(recipeSaver);

@@ -2,12 +2,11 @@ package com.Thelnfamous1.craft_of_the_wild.mixin;
 
 import com.Thelnfamous1.craft_of_the_wild.init.ItemInit;
 import com.Thelnfamous1.craft_of_the_wild.recipe.PotionInfusionRecipe;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraftforge.items.wrapper.RecipeWrapper;
+import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,12 +29,11 @@ public abstract class CuttingBoardRecipeMixin {
         if (!input.is(ItemInit.MONSTER_CAKE.get())) {
             return;
         }
-        // The potion is on the stack itself, or in its block entity data for a cake picked up with its data
-        CompoundTag data = PotionInfusionRecipe.hasInfusedPotion(input) ? input.getTag() : BlockItem.getBlockEntityData(input);
-        if (data == null || !PotionInfusionRecipe.hasInfusedPotion(data)) {
+        // A placed cake's potion is copied back onto the item as a component when it is picked up
+        Holder<Potion> potion = PotionInfusionRecipe.getInfusedPotion(input);
+        if (potion == null) {
             return;
         }
-        Potion potion = PotionInfusionRecipe.getInfusedPotion(data);
         for (ItemStack result : cir.getReturnValue()) {
             if (result.is(ItemInit.MONSTER_CAKE_SLICE.get())) {
                 PotionInfusionRecipe.setInfusedPotion(result, potion);

@@ -1,5 +1,7 @@
 package com.Thelnfamous1.craft_of_the_wild.datagen;
 
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.HolderLookup;
 import com.Thelnfamous1.craft_of_the_wild.init.ItemInit;
 import com.Thelnfamous1.craft_of_the_wild.util.COTWLootTables;
 import net.minecraft.data.loot.LootTableSubProvider;
@@ -19,8 +21,11 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import java.util.function.BiConsumer;
 
 public class ModChestLootTables implements LootTableSubProvider {
+    public ModChestLootTables(HolderLookup.Provider registries) {
+    }
+
     @Override
-    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> saver) {
+    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> saver) {
         saver.accept(COTWLootTables.STABLES_V1_MAIN, stablesMainLoot());
         saver.accept(COTWLootTables.STABLES_V1_MUSIC_DISC, singleItem(ItemInit.MUSIC_DISC_STABLES.get()));
         saver.accept(COTWLootTables.STABLES_V1_BOX, stablesBoxLoot());

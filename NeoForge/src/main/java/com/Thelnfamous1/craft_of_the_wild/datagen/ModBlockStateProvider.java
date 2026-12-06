@@ -7,11 +7,11 @@ import com.Thelnfamous1.craft_of_the_wild.registration.RegistryObject;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.client.model.generators.BlockModelBuilder;
-import net.minecraftforge.client.model.generators.BlockStateProvider;
-import net.minecraftforge.client.model.generators.ConfiguredModel;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
+import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class ModBlockStateProvider extends BlockStateProvider {
     public ModBlockStateProvider(PackOutput generator, ExistingFileHelper existingFileHelper) {
@@ -68,6 +68,6 @@ public class ModBlockStateProvider extends BlockStateProvider {
     }
 
     protected String getName(Block item) {
-        return ForgeRegistries.BLOCKS.getKey(item).getPath();
+        return BuiltInRegistries.BLOCK.getKey(item).getPath();
     }
 }

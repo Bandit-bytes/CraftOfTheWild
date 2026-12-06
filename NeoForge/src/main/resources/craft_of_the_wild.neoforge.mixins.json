@@ -5,7 +5,6 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BokoblinArmorItemMixin_Forge",
-    "COTWCustomWeaponItem_Forge",
     "CuttingBoardRecipeMixin",
     "HylianAlternateArmorItemMixin_Forge",
     "HylianArmorItemMixin_Forge",

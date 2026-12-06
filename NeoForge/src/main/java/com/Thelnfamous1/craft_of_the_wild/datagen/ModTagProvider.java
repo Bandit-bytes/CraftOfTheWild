@@ -1,5 +1,6 @@
 package com.Thelnfamous1.craft_of_the_wild.datagen;
 
+import net.neoforged.neoforge.common.Tags;
 import com.Thelnfamous1.craft_of_the_wild.Constants;
 import com.Thelnfamous1.craft_of_the_wild.init.DamageTypeInit;
 import com.Thelnfamous1.craft_of_the_wild.init.EntityInit;
@@ -23,8 +24,8 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
@@ -40,7 +41,14 @@ public class ModTagProvider {
 
         @Override
         protected void addTags(HolderLookup.Provider pProvider) {
-            this.tag(net.minecraft.tags.ItemTags.MUSIC_DISCS).add(
+            // Before 1.21 any damageable item could take Unbreaking, Mending and Curse of Vanishing; now those follow these tags
+            this.tag(net.minecraft.tags.ItemTags.DURABILITY_ENCHANTABLE).add(
+                    ItemInit.SPRING_LOADED_HAMMER.getResourceKey(),
+                    ItemInit.WOODEN_MOP.getResourceKey());
+            this.tag(net.minecraft.tags.ItemTags.VANISHING_ENCHANTABLE).add(
+                    ItemInit.SPRING_LOADED_HAMMER.getResourceKey(),
+                    ItemInit.WOODEN_MOP.getResourceKey());
+            this.tag(Tags.Items.MUSIC_DISCS).add(
                     ItemInit.MUSIC_DISC_A_ROCKY_BALLAD.getResourceKey(),
                     ItemInit.MUSIC_DISC_AN_ICY_ROCKY_BALLAD.getResourceKey(),
                     ItemInit.MUSIC_DISC_LOST_CITY.getResourceKey(),
@@ -68,14 +76,14 @@ public class ModTagProvider {
             this.tag(COTWTags.REPAIRS_WOODEN_MOP).addTag(net.minecraft.tags.ItemTags.PLANKS);
             // Knives from Farmer's Delight (and other mods using the common knife tags), if installed
             this.tag(COTWTags.SLICES_MONSTER_CAKE)
-                    .addOptionalTag(new ResourceLocation("farmersdelight", "tools/knives"))
-                    .addOptionalTag(new ResourceLocation("forge", "tools/knives"))
-                    .addOptionalTag(new ResourceLocation("c", "tools/knives"));
+                    .addOptionalTag(ResourceLocation.fromNamespaceAndPath("farmersdelight", "tools/knives"))
+                    .addOptionalTag(ResourceLocation.fromNamespaceAndPath("forge", "tools/knives"))
+                    .addOptionalTag(ResourceLocation.fromNamespaceAndPath("c", "tools/knives"));
         }
 
         public void populateTag(TagKey<Item> tag, Supplier<Item>... items){
             for (Supplier<Item> item : items) {
-                tag(tag).add(ForgeRegistries.ITEMS.getResourceKey(item.get()).get());
+                tag(tag).add(BuiltInRegistries.ITEM.getResourceKey(item.get()).get());
             }
         }
     }
@@ -96,7 +104,7 @@ public class ModTagProvider {
         }
         public  <T extends Block>void populateTag(TagKey<Block> tag, Supplier<?>... items){
             for (Supplier<?> item : items) {
-                tag(tag).add(ForgeRegistries.BLOCKS.getResourceKey((Block)item.get()).get());
+                tag(tag).add(BuiltInRegistries.BLOCK.getResourceKey((Block)item.get()).get());
             }
         }
     }

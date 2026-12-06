@@ -65,7 +65,9 @@ public class NeoForgeRegistrationFactory implements RegistrationProvider.Factory
 
                 @Override
                 public Holder<I> asHolder() {
-                    return (Holder<I>) holder;
+                    // Once registered, hand out the registry's own holder: a DeferredHolder hashes differently from a
+                    // Holder.Reference, so maps keyed by holders (such as active mob effects) would not find it
+                    return (Holder<I>) holder.getDelegate();
                 }
             };
             this.entries.add((RegistryObject<T>) object);

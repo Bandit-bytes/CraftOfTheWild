@@ -1,5 +1,6 @@
 package com.Thelnfamous1.craft_of_the_wild.datagen;
 
+import net.minecraft.core.HolderLookup;
 import com.Thelnfamous1.craft_of_the_wild.init.BlockInit;
 import com.Thelnfamous1.craft_of_the_wild.registration.RegistryObject;
 import net.minecraft.data.loot.BlockLootSubProvider;
@@ -12,8 +13,8 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 public class ModBlockLootTables extends BlockLootSubProvider {
-    protected ModBlockLootTables() {
-        super(Set.of(), FeatureFlags.REGISTRY.allFlags());
+    protected ModBlockLootTables(HolderLookup.Provider registries) {
+        super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
     }
     @Override
     protected void generate() {

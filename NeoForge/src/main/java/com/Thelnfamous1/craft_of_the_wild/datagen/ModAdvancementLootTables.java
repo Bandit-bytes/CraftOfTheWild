@@ -1,5 +1,7 @@
 package com.Thelnfamous1.craft_of_the_wild.datagen;
 
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.HolderLookup;
 import com.Thelnfamous1.craft_of_the_wild.init.ItemInit;
 import com.Thelnfamous1.craft_of_the_wild.util.COTWLootTables;
 import net.minecraft.data.loot.LootTableSubProvider;
@@ -13,8 +15,11 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import java.util.function.BiConsumer;
 
 public class ModAdvancementLootTables implements LootTableSubProvider {
+    public ModAdvancementLootTables(HolderLookup.Provider registries) {
+    }
+
     @Override
-    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> saver) {
+    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> saver) {
         LootTable.Builder kassQuestReward = LootTable.lootTable();
         kassQuestReward.withPool(LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1))
