@@ -42,6 +42,15 @@ public class COTWSpawnEggItem extends SpawnEggItem {
         return !entityData.isEmpty() ? entityData.read(ENTITY_TYPE_FIELD_CODEC).result().orElse(this.type()) : this.type();
     }
 
+    /**
+     * The eggs have their own textures, so they are never tinted: white leaves them as drawn.
+     * Vanilla tints every egg in SpawnEggItem.BY_ID with this, and item/generated models take tints on every layer.
+     */
+    @Override
+    public int getColor(int tintIndex) {
+        return 0xFFFFFF;
+    }
+
     @Override
     public FeatureFlagSet requiredFeatures() {
         return this.type().requiredFeatures();

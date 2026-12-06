@@ -67,7 +67,7 @@ public class ModAdventureAdvancements implements AdvancementProvider.Advancement
                         Component.translatable(DEFEAT_STONE_TALUS_TITLE),
                         Component.translatable(DEFEAT_STONE_TALUS_DESCRIPTION),
                         (ResourceLocation) null, AdvancementType.TASK, true, true, false)
-                .addCriterion("defeat_stone_talus", KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(EntityInit.STONE_TALUS.get())))
+                .addCriterion("defeat_stone_talus", KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(COTWTags.STONE_TALUSES)))
                 .save(saver, COTWCommon.getResourceLocation("adventure/stone_talus_defeat"), existingFileHelper);
         Advancement.Builder.advancement()
                 .parent(rockHunter)
@@ -76,7 +76,8 @@ public class ModAdventureAdvancements implements AdvancementProvider.Advancement
                         Component.translatable(DEFEAT_TWENTY_STONE_TALUS_TITLE),
                         Component.translatable(DEFEAT_TWENTY_STONE_TALUS_DESCRIPTION),
                         null, AdvancementType.CHALLENGE, true, true, false)
-                .addCriterion("defeat_twenty_stone_talus", KilledCountTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(EntityInit.STONE_TALUS.get()), 20))
+                // Kills of every kind of Talus count together
+                .addCriterion("defeat_twenty_stone_talus", KilledCountTrigger.TriggerInstance.playerKilledEntities(COTWTags.STONE_TALUSES, 20))
                 .rewards(AdvancementRewards.Builder.loot(COTWLootTables.DEFEAT_TWENTY_STONE_TALUS))
                 .save(saver, COTWCommon.getResourceLocation("adventure/stone_talus_defeat_twenty"), existingFileHelper);
         AdvancementHolder kassQuestStart = Advancement.Builder.advancement()

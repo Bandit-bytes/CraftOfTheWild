@@ -19,7 +19,6 @@ public class COTWForgeClient {
         modEventBus.addListener((EntityRenderersEvent.AddLayers event) -> {
             COTWCommonClient.addEntityRenderLayers((et) -> event.getRenderer(et) instanceof LivingEntityRenderer<?, ?> renderer ? renderer : null, LivingEntityRenderer::addLayer, event.getContext());
         });
-        modEventBus.addListener((RegisterColorHandlersEvent.Item event) -> COTWCommonClient.registerColorHandlers(event::register));
         modEventBus.addListener((FMLCommonSetupEvent event) -> {
             event.enqueueWork(COTWCommonClient::setup);
             event.enqueueWork(() -> COTWCommonClient.registerItemModelProperties(ItemProperties::register));

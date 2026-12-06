@@ -107,8 +107,9 @@ public class ModItemModelProvider extends ItemModelProvider {
                 .end();
     }
 
+    // Each egg has its own texture, as in textures/item/kass_spawn_egg.png, instead of vanilla's tinted template
     protected ItemModelBuilder spawnEgg(Item item) {
-        return withExistingParent(getName(item), mcLoc("item/template_spawn_egg"));
+        return basicItem(item);
     }
 
     protected ItemModelBuilder simpleBlockItemModel(Block block) {

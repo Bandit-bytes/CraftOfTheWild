@@ -93,9 +93,9 @@ public class ModLangProvider extends LanguageProvider {
         add(ModAdventureAdvancements.KASS_QUEST_FINISH_TITLE, "The Lost Song");
         add(ModAdventureAdvancements.KASS_QUEST_FINISH_DESCRIPTION, "Give Kass all Music Discs in a Meadows biome");
         add(ModAdventureAdvancements.DEFEAT_STONE_TALUS_TITLE, "Rock Hunter");
-        add(ModAdventureAdvancements.DEFEAT_STONE_TALUS_DESCRIPTION, "Defeat a Stone Talus");
-        add(ModAdventureAdvancements.DEFEAT_TWENTY_STONE_TALUS_TITLE, "WANTED: Stone Talus");
-        add(ModAdventureAdvancements.DEFEAT_TWENTY_STONE_TALUS_DESCRIPTION, "Defeat 20 Stone Talus");
+        add(ModAdventureAdvancements.DEFEAT_STONE_TALUS_DESCRIPTION, "Defeat a Talus");
+        add(ModAdventureAdvancements.DEFEAT_TWENTY_STONE_TALUS_TITLE, "WANTED: Talus");
+        add(ModAdventureAdvancements.DEFEAT_TWENTY_STONE_TALUS_DESCRIPTION, "Defeat 20 Talus");
         add(ModAdventureAdvancements.TRADE_WITH_KILTON_TITLE, "What a deal?");
         add(ModAdventureAdvancements.TRADE_WITH_KILTON_DESCRIPTION, "Successfully trade with Kilton");
         PaintingVariantInit.getPaintings().forEach(painting -> {

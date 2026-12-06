@@ -13,7 +13,6 @@ import com.Thelnfamous1.craft_of_the_wild.init.EntityInit;
 import com.Thelnfamous1.craft_of_the_wild.init.ItemInit;
 import com.Thelnfamous1.craft_of_the_wild.init.ParticleInit;
 import com.Thelnfamous1.craft_of_the_wild.item.AlternateArmor;
-import com.Thelnfamous1.craft_of_the_wild.item.COTWSpawnEggItem;
 import com.Thelnfamous1.craft_of_the_wild.platform.Services;
 import com.Thelnfamous1.craft_of_the_wild.util.COTWUtil;
 import dev.lambdaurora.lambdynlights.api.DynamicLightHandlers;
@@ -34,7 +33,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.util.FastColor;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
@@ -74,11 +72,6 @@ public class COTWCommonClient {
 
     private static <T extends Entity> void registerRendererTyped(EntityType<T> type, EntityRendererProvider<T> provider, BiConsumer<EntityType, EntityRendererProvider> register) {
         register.accept(type, provider);
-    }
-
-    public static void registerColorHandlers(BiConsumer<ItemColor, ItemLike> register) {
-        // Item tints are ARGB since 1.21, so the eggs' RGB colors need a full alpha or they render invisible, as vanilla's do
-        COTWSpawnEggItem.getEggs().forEach(egg -> register.accept((stack, layer) -> FastColor.ARGB32.opaque(egg.getColor(layer)), egg));
     }
 
     public static <T extends LivingEntity & CustomMusicPlayer> void playCustomMusicFor(T boss) {
