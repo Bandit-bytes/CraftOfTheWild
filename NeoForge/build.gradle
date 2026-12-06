@@ -1,0 +1,58 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev'
+}
+
+neoForge {
+    version = neoforge_version
+    // Automatically enable NeoForge AccessTransformers if the file exists
+    def at = project(':Common').file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
+    }
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+    runs {
+        configureEach {
+            systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
+            ideName = "NeoForge ${it.name.capitalize()} (${project.path})" // Unify the run config names with Fabric
+        }
+        client {
+            client()
+            gameDirectory = project.file('runs/client')
+        }
+        data {
+            data()
+            gameDirectory = project.file('runs/data')
+            // Datagen output goes to Common, so both loaders ship it. Run with "./gradlew :NeoForge:runData"
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', rootProject.file('Common/src/generated/resources/').absolutePath,
+                    '--existing', rootProject.file('Common/src/main/resources/').absolutePath
+        }
+        server {
+            server()
+            gameDirectory = project.file('runs/server')
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    implementation "net.tslat.smartbrainlib:SmartBrainLib-neoforge-${minecraft_version}:${sbl_version}"
+    implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    implementation "maven.modrinth:jade:${jade_version_neoforge}"
+    implementation "maven.modrinth:custom-villager-trades:${cvt_version_neoforge}"
+    implementation "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+
+    // Optional, for testing in the dev client
+    runtimeOnly "maven.modrinth:better-combat:${bettercombat_version_neoforge}"
+    runtimeOnly "maven.modrinth:playeranimator:${playeranimator_version_neoforge}"
+    runtimeOnly "maven.modrinth:cloth-config:${clothconfig_version_neoforge}"
+}
+

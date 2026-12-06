@@ -2,8 +2,8 @@ package com.Thelnfamous1.craft_of_the_wild.init;
 
 import com.Thelnfamous1.craft_of_the_wild.Constants;
 import com.mojang.serialization.Codec;
-import com.nyfaria.craft_of_the_wild.registration.RegistrationProvider;
-import com.nyfaria.craft_of_the_wild.registration.RegistryObject;
+import com.Thelnfamous1.craft_of_the_wild.registration.RegistrationProvider;
+import com.Thelnfamous1.craft_of_the_wild.registration.RegistryObject;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;

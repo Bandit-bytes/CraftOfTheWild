@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "com.Thelnfamous1.craft_of_the_wild.mixin",
   "refmap": "${mod_id}.refmap.json",
-  "compatibilityLevel": "JAVA_17",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BokolbinArmorItemMixin_Fabric",
     "COTWCustomWeaponItem_Fabric",

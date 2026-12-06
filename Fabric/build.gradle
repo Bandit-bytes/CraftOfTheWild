@@ -1,155 +1,50 @@
 plugins {
-    id 'fabric-loom' version '1.0-SNAPSHOT'
-    id 'maven-publish'
-    id 'idea'
-    id "me.modmuss50.mod-publish-plugin" version "0.3.3"
+    id 'multiloader-loader'
+    id 'fabric-loom'
 }
-
-archivesBaseName = "${mod_id}-fabric-${minecraft_version}"
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.layered() {
+    mappings loom.layered {
         officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-1.20.1:2023.07.09@zip")
+        parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
     }
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
-    implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
-    implementation project(":Common")
-    include(implementation(annotationProcessor("io.github.llamalad7:mixinextras-fabric:0.2.0-rc.3")))
-    modImplementation "net.tslat.smartbrainlib:SmartBrainLib-fabric-${project.minecraft_version}:${project.sbl_version_fabric}"
-    modImplementation "software.bernie.geckolib:geckolib-fabric-${project.minecraft_version}:${project.geckolib_version_fabric}"
-    modRuntimeOnly "io.github.flemmli97:debugutils:${project.minecraft_version}-${project.debugutils_version_fabric}-fabric"
-    modImplementation "curse.maven:jade-324717:${project.jade_version_fabric}"
-    modCompileOnly "curse.maven:dynamiclights-reforged-551736:${project.dynamiclights_version_fabric}"
-    modCompileOnly("maven.modrinth:sodium:mc1.20.1-0.5.11") {
-        exclude(group: "net.fabricmc.fabric-api")
-    }
-    modCompileOnly "curse.maven:sodium-options-api-1103431:5807574"
-    // CVT
-    modImplementation "curse.maven:custom-villager-trades-fabric-700711:5383777"
-    modRuntimeOnly "curse.maven:architectury-api-419699:5137936"
-    // Trinkets
-    modImplementation "curse.maven:trinkets-341284:5173501"
-    modCompileOnly("dev.onyxstudios.cardinal-components-api:cardinal-components-base:${project.cca_version}")
-    modCompileOnly("dev.onyxstudios.cardinal-components-api:cardinal-components-entity:${project.cca_version}")
-    modImplementation("dev.onyxstudios.cardinal-components-api:cardinal-components-base:${project.cca_version}")
-    modImplementation("dev.onyxstudios.cardinal-components-api:cardinal-components-entity:${project.cca_version}")
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
 
-    modImplementation "curse.maven:better-combat-by-daedelus-639842:7287333"
-    modImplementation "curse.maven:cloth-config-348521:5729104"
-    modImplementation "curse.maven:playeranimator-658587:4587215"
-    include modImplementation("com.jamieswhiteshirt:reach-entity-attributes:2.4.0")
+    modImplementation "net.tslat.smartbrainlib:SmartBrainLib-fabric-${minecraft_version}:${sbl_version}"
+    modImplementation "software.bernie.geckolib:geckolib-fabric-${minecraft_version}:${geckolib_version}"
+    modImplementation "maven.modrinth:jade:${jade_version_fabric}"
+    modImplementation "maven.modrinth:custom-villager-trades:${cvt_version_fabric}"
+    modImplementation "maven.modrinth:trinkets:${trinkets_version}"
+    modImplementation "org.ladysnake.cardinal-components-api:cardinal-components-base:${cca_version}"
+    modImplementation "org.ladysnake.cardinal-components-api:cardinal-components-entity:${cca_version}"
+    modImplementation "maven.modrinth:better-combat:${bettercombat_version_fabric}"
+    modImplementation "maven.modrinth:playeranimator:${playeranimator_version_fabric}"
+    modImplementation "maven.modrinth:cloth-config:${clothconfig_version_fabric}"
 }
 
 loom {
-
-    if (project.hasProperty('fabric_aws_enabled') && project.findProperty('fabric_aws_enabled').toBoolean()) {
-        accessWidenerPath = project(":Common").file("src/main/resources/${mod_id}.accesswidener")
+    def aw = project(':Common').file("src/main/resources/${mod_id}.accesswidener")
+    if (aw.exists()) {
+        accessWidenerPath.set(aw)
+    }
+    mixin {
+        defaultRefmapName.set("${mod_id}.refmap.json")
     }
     runs {
         client {
             client()
-            vmArgs("-XX:+IgnoreUnrecognizedVMOptions", "-XX:+AllowEnhancedClassRedefinition") // Ignored by JDKs other than the JetBrains Runtime
-            setConfigName("Fabric Client")
+            setConfigName('Fabric Client')
             ideConfigGenerated(true)
-            runDir("run")
+            runDir('runs/client')
         }
         server {
             server()
-            vmArgs("-XX:+IgnoreUnrecognizedVMOptions", "-XX:+AllowEnhancedClassRedefinition") // Ignored by JDKs other than the JetBrains Runtime
-            setConfigName("Fabric Server")
+            setConfigName('Fabric Server')
             ideConfigGenerated(true)
-            runDir("run")
-        }
-    }
-    mixin {
-        defaultRefmapName = "${mod_id}.refmap.json"
-    }
-}
-def resourceTargets = ['META-INF/mods.toml', 'pack.mcmeta', "${mod_id}.mixins.json".toString(), "${mod_id}.fabric.mixins.json".toString(), 'fabric.mod.json']
-def intoTargets = ["$rootDir/out/production/resources/", "$rootDir/out/production/${project.name}.main/", "$rootDir/bin/main/"]
-def replaceProperties =
-        [
-                mod_id                     : mod_id,
-                mod_name                   : mod_name,
-                mod_version                : version,
-                // Fills "${mod_authors}" in fabric.mod.json, so join with '", "' to produce one JSON string per author
-                mod_authors                : mod_author.split(',')*.trim().join('", "'),
-                mod_description            : mod_description,
-                minecraft_version_range    : minecraft_version_range,
-                forge_version_range        : forge_version_range,
-                loader_version_range       : loader_version_range,
-                fabric_loader_version_range: fabric_loader_version_range,
-                minecraft_version          : minecraft_version,
-                geckolib_version_range_fabric: geckolib_version_range_fabric,
-                sbl_version_range_fabric: sbl_version_range_fabric
-        ]
-
-processResources {
-    from project(":Common").sourceSets.main.resources
-    inputs.properties replaceProperties
-    replaceProperties.put 'project', project
-
-    filesMatching(resourceTargets) {
-        expand replaceProperties
-    }
-
-    intoTargets.each { target ->
-        if (file(target).exists()) {
-            copy {
-                from(sourceSets.main.resources) {
-                    include resourceTargets
-                    expand replaceProperties
-                }
-                into target
-            }
-        }
-    }
-
-}
-
-tasks.withType(JavaCompile) {
-    source(project(":Common").sourceSets.main.allSource)
-}
-
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            groupId project.group
-            artifactId project.archivesBaseName
-            version project.version
-            from components.java
-        }
-    }
-
-    repositories {
-        maven {
-            url "file://" + System.getenv("local_maven")
-        }
-    }
-}
-publishMods {
-    if(publishFabric) {
-        file = remapJar.archiveFile
-        changelog = project(":Common").file("changelog.md").text
-        type = STABLE
-        modLoaders.add("fabric")
-        displayName = "${mod_name}-${minecraft_version}-[Fabric]-${project.property('version')}"
-        if (curseforge_publishing_enabled.toBoolean()) {
-            curseforge {
-                projectId = curseforge_project_id
-                accessToken = curseforge_token
-                minecraftVersions.add(minecraft_version)
-            }
-        }
-        if (modrinth_publishing_enabled.toBoolean()) {
-            modrinth {
-                accessToken = modrinth_token
-                projectId = modrinth_project_id
-                minecraftVersions.add(minecraft_version)
-            }
+            runDir('runs/server')
         }
     }
 }

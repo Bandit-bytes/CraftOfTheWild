@@ -10,7 +10,7 @@ import com.Thelnfamous1.craft_of_the_wild.item.COTWRecordItem;
 import com.Thelnfamous1.craft_of_the_wild.recipe.PotionInfusionRecipe;
 import com.Thelnfamous1.craft_of_the_wild.util.COTWPaintingVariant;
 import com.google.common.collect.ImmutableMap;
-import com.nyfaria.craft_of_the_wild.registration.RegistryObject;
+import com.Thelnfamous1.craft_of_the_wild.registration.RegistryObject;
 import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;

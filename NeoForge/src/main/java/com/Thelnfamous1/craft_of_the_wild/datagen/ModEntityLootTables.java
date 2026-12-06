@@ -2,7 +2,7 @@ package com.Thelnfamous1.craft_of_the_wild.datagen;
 
 import com.Thelnfamous1.craft_of_the_wild.init.EntityInit;
 import com.Thelnfamous1.craft_of_the_wild.init.ItemInit;
-import com.nyfaria.craft_of_the_wild.registration.RegistryObject;
+import com.Thelnfamous1.craft_of_the_wild.registration.RegistryObject;
 import net.minecraft.data.loot.EntityLootSubProvider;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;

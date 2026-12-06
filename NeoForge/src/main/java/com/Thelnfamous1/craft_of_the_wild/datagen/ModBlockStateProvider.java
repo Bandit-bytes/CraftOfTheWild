@@ -3,7 +3,7 @@ package com.Thelnfamous1.craft_of_the_wild.datagen;
 import com.Thelnfamous1.craft_of_the_wild.Constants;
 import com.Thelnfamous1.craft_of_the_wild.block.MonsterCakeBlock;
 import com.Thelnfamous1.craft_of_the_wild.init.BlockInit;
-import com.nyfaria.craft_of_the_wild.registration.RegistryObject;
+import com.Thelnfamous1.craft_of_the_wild.registration.RegistryObject;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;

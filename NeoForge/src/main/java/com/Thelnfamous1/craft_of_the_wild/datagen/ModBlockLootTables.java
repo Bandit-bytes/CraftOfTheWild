@@ -1,7 +1,7 @@
 package com.Thelnfamous1.craft_of_the_wild.datagen;
 
 import com.Thelnfamous1.craft_of_the_wild.init.BlockInit;
-import com.nyfaria.craft_of_the_wild.registration.RegistryObject;
+import com.Thelnfamous1.craft_of_the_wild.registration.RegistryObject;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Items;
