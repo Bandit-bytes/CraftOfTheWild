@@ -1,32 +1,24 @@
 package com.Thelnfamous1.craft_of_the_wild.platform;
 
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import com.Thelnfamous1.craft_of_the_wild.COTWFabric;
 import com.Thelnfamous1.craft_of_the_wild.Constants;
 import com.Thelnfamous1.craft_of_the_wild.compat.TrinketsCompat;
 import com.Thelnfamous1.craft_of_the_wild.entity.COTWMultipartEntity;
 import com.Thelnfamous1.craft_of_the_wild.entity.PartEntityController;
-import com.Thelnfamous1.craft_of_the_wild.network.S2CCircleParticlesPacket;
-import com.Thelnfamous1.craft_of_the_wild.network.S2CSyncDisguiseEffectCooldownsPacket;
-import com.Thelnfamous1.craft_of_the_wild.network.S2CSyncSaddlePacket;
 import com.Thelnfamous1.craft_of_the_wild.platform.services.IPlatformHelper;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.phys.AABB;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.Map;
 
 public class FabricPlatformHelper implements IPlatformHelper {
 
@@ -58,30 +50,35 @@ public class FabricPlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public <T extends ParticleOptions> void sendCircleParticlesPacket(T particle, double x, double y, double z, double xZRadius, int count) {
-        for(ServerPlayer serverPlayer : PlayerLookup.all(COTWFabric.getCurrentServer())){
-            ServerPlayNetworking.send(serverPlayer, new S2CCircleParticlesPacket(particle, x, y, z, xZRadius, count));
+    public void sendToAllPlayers(CustomPacketPayload payload) {
+        MinecraftServer server = COTWFabric.getCurrentServer();
+        if (server != null) {
+            for (ServerPlayer serverPlayer : PlayerLookup.all(server)) {
+                ServerPlayNetworking.send(serverPlayer, payload);
+            }
         }
     }
 
     @Override
-    public void onFinalizeSpawn(Mob mob, ServerLevelAccessor level, DifficultyInstance currentDifficultyAt, MobSpawnType spawnType, SpawnGroupData spawnGroupData, CompoundTag saveData) {
-        mob.finalizeSpawn(level, currentDifficultyAt, spawnType, spawnGroupData, saveData);
+    public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+        ServerPlayNetworking.send(player, payload);
     }
 
     @Override
-    public void sendSmashAttackParticlePacket(AABB attackBox, int power) {
-
+    public void sendToPlayersTrackingEntity(Entity entity, CustomPacketPayload payload, boolean includeSelf) {
+        if (includeSelf && entity instanceof ServerPlayer self) {
+            ServerPlayNetworking.send(self, payload);
+        }
+        for (ServerPlayer serverPlayer : PlayerLookup.tracking(entity)) {
+            if (serverPlayer != entity) {
+                ServerPlayNetworking.send(serverPlayer, payload);
+            }
+        }
     }
 
     @Override
-    public void sendSyncDisguiseEffectPacket(Entity entity, Map<MobEffect, Integer> disguiseEffectCooldowns) {
-        if(entity instanceof ServerPlayer self){
-            ServerPlayNetworking.send(self, new S2CSyncDisguiseEffectCooldownsPacket(entity.getId(), disguiseEffectCooldowns));
-        }
-        for(ServerPlayer serverPlayer : PlayerLookup.tracking(entity)){
-            ServerPlayNetworking.send(serverPlayer, new S2CSyncDisguiseEffectCooldownsPacket(entity.getId(), disguiseEffectCooldowns));
-        }
+    public void onFinalizeSpawn(Mob mob, ServerLevelAccessor level, DifficultyInstance currentDifficultyAt, MobSpawnType spawnType, SpawnGroupData spawnGroupData) {
+        mob.finalizeSpawn(level, currentDifficultyAt, spawnType, spawnGroupData);
     }
 
     @Override
@@ -90,16 +87,5 @@ public class FabricPlatformHelper implements IPlatformHelper {
             return TrinketsCompat.hasCharmEquipped(entity, item, charmSlotId);
         }
         return false;
-    }
-
-    @Override
-    public void sendSyncSaddlePacket(@Nullable ServerPlayer player, Entity entity, ItemStack saddle) {
-        if(player != null){
-            ServerPlayNetworking.send(player, new S2CSyncSaddlePacket(entity.getId(), saddle));
-        } else{
-            for(ServerPlayer serverPlayer : PlayerLookup.tracking(entity)){
-                ServerPlayNetworking.send(serverPlayer, new S2CSyncSaddlePacket(entity.getId(), saddle));
-            }
-        }
     }
 }

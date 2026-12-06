@@ -1,5 +1,6 @@
 package com.Thelnfamous1.craft_of_the_wild.plugin;
 
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import com.Thelnfamous1.craft_of_the_wild.Constants;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -41,13 +42,14 @@ public class COTWFabricModelPlugin implements PreparableModelLoadingPlugin<Map<R
 
                     if (!json.has("loader")) continue;
 
-                    if (!"forge:separate_transforms"
-                            .equals(GsonHelper.getAsString(json, "loader"))) {
+                    // The models are generated with NeoForge's loader, which this reads on Fabric
+                    String loader = GsonHelper.getAsString(json, "loader");
+                    if (!"neoforge:separate_transforms".equals(loader) && !"forge:separate_transforms".equals(loader)) {
                         continue;
                     }
 
                     // BASE MODEL (parent reference)
-                    ResourceLocation base = new ResourceLocation(
+                    ResourceLocation base = ResourceLocation.parse(
                             GsonHelper.getAsString(GsonHelper.getAsJsonObject(json, "base"), "parent")
                     );
 
@@ -71,7 +73,7 @@ public class COTWFabricModelPlugin implements PreparableModelLoadingPlugin<Map<R
 
                             if (!obj.has("parent")) continue;
 
-                            ResourceLocation model = new ResourceLocation(
+                            ResourceLocation model = ResourceLocation.parse(
                                     obj.get("parent").getAsString()
                             );
 
@@ -113,7 +115,7 @@ public class COTWFabricModelPlugin implements PreparableModelLoadingPlugin<Map<R
                 .replace("models/item/", "")
                 .replace(".json", "");
 
-        return new ResourceLocation(fileId.getNamespace(), path);
+        return ResourceLocation.fromNamespaceAndPath(fileId.getNamespace(), path);
     }
 
     @Override
@@ -129,7 +131,10 @@ public class COTWFabricModelPlugin implements PreparableModelLoadingPlugin<Map<R
 
         context.modifyModelAfterBake().register((originalModel, ctx) -> {
 
-            ResourceLocation id = new ResourceLocation(ctx.id().getNamespace(), ctx.id().getPath());
+            // Only top-level models, such as an item's inventory model, are replaced
+            ModelResourceLocation topLevelId = ctx.topLevelId();
+            if (topLevelId == null) return originalModel;
+            ResourceLocation id = topLevelId.id();
 
             SeparateTransformsData entry = data.get(id);
 

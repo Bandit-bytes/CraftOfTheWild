@@ -1,5 +1,6 @@
 package com.Thelnfamous1.craft_of_the_wild;
 
+import com.Thelnfamous1.craft_of_the_wild.network.COTWFabricNetwork;
 import com.Thelnfamous1.craft_of_the_wild.entity.trader.Beedle;
 import com.Thelnfamous1.craft_of_the_wild.entity.talus.*;
 import com.Thelnfamous1.craft_of_the_wild.init.EntityInit;
@@ -9,6 +10,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jetbrains.annotations.Nullable;
@@ -23,15 +25,16 @@ public class COTWFabric implements ModInitializer {
                 p -> FabricDefaultAttributeRegistry.register(p.entityTypeSupplier().get(), p.factory().get().build())
         );
         COTWCommon.registerSpawnEggs();
-        SpawnPlacements.register(EntityInit.STONE_TALUS.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        COTWFabricNetwork.registerPayloadTypes();
+        SpawnPlacements.register(EntityInit.STONE_TALUS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 StoneTalus::checkStoneTalusSpawnRules);
-        SpawnPlacements.register(EntityInit.FROST_TALUS.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        SpawnPlacements.register(EntityInit.FROST_TALUS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 FrostTalus::checkFrostTalusSpawnRules);
-        SpawnPlacements.register(EntityInit.IGNEO_TALUS.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        SpawnPlacements.register(EntityInit.IGNEO_TALUS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 IgneoTalus::checkIgneoTalusSpawnRules);
-        SpawnPlacements.register(EntityInit.STONE_TALUS_RARE.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        SpawnPlacements.register(EntityInit.STONE_TALUS_RARE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 StoneTalusRare::checkRareTalusSpawnRules);
-        SpawnPlacements.register(EntityInit.STONE_TALUS_LUMINOUS.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        SpawnPlacements.register(EntityInit.STONE_TALUS_LUMINOUS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 StoneTalusLuminous::checkLuminousTalusSpawnRules);
         /*
         BiomeModifications.addSpawn(BiomeSelectors.tag(COTWTags.SPAWNS_STONE_TALUS),

@@ -83,8 +83,7 @@ public class FabricSeparateTransformsModel implements BakedModel, FabricBakedMod
                 m,
                 state,
                 randomSupplier,
-                context,
-                context.getEmitter()
+                context
         );
     }
 
