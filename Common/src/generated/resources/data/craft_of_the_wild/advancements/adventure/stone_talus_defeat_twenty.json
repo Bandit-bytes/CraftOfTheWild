@@ -3,12 +3,13 @@
   "criteria": {
     "defeat_twenty_stone_talus": {
       "conditions": {
+        "counted_entities": "#craft_of_the_wild:stone_taluses",
         "entity": [
           {
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "type": "craft_of_the_wild:stone_talus"
+              "type": "#craft_of_the_wild:stone_taluses"
             }
           }
         ],
