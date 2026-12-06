@@ -55,5 +55,6 @@ dependencies {
     runtimeOnly "maven.modrinth:better-combat:${bettercombat_version_neoforge}"
     runtimeOnly "maven.modrinth:playeranimator:${playeranimator_version_neoforge}"
     runtimeOnly "maven.modrinth:cloth-config:${clothconfig_version_neoforge}"
+    runtimeOnly "maven.modrinth:architectury-api:${architectury_version_neoforge}"
 }
 

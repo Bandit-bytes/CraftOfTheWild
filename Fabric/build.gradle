@@ -24,6 +24,8 @@ dependencies {
     modImplementation "maven.modrinth:better-combat:${bettercombat_version_fabric}"
     modImplementation "maven.modrinth:playeranimator:${playeranimator_version_fabric}"
     modImplementation "maven.modrinth:cloth-config:${clothconfig_version_fabric}"
+    modRuntimeOnly "maven.modrinth:tiny-config:${tinyconfig_version_fabric}"
+    modRuntimeOnly "maven.modrinth:architectury-api:${architectury_version_fabric}"
 }
 
 loom {
