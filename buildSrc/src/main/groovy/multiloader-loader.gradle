@@ -30,7 +30,7 @@ processResources {
     dependsOn(configurations.commonResources)
     // .cache is the data generator's own bookkeeping
     from(configurations.commonResources) {
-        exclude '.cache/**'
+        exclude '.cache', '.cache/**'
     }
 }
 
