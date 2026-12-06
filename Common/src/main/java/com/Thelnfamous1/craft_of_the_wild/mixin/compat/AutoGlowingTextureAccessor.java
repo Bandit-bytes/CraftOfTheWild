@@ -6,13 +6,17 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import software.bernie.geckolib.cache.texture.AutoGlowingTexture;
 
-import java.util.function.Function;
+import java.util.function.BiFunction;
 
 @Mixin(value = AutoGlowingTexture.class, remap = false)
 public interface AutoGlowingTextureAccessor {
 
-    @Accessor("RENDER_TYPE_FUNCTION")
-    static Function<ResourceLocation, RenderType> craftofthewild$getRENDER_TYPE_FUNCTION(){
+    /**
+     * GeckoLib's glowing render type for a given emissive texture. The flag picks the outline variant, used for the
+     * glowing effect; pass false for the normal one.
+     */
+    @Accessor("GLOWING_RENDER_TYPE")
+    static BiFunction<ResourceLocation, Boolean, RenderType> craftofthewild$getGLOWING_RENDER_TYPE(){
         throw new AssertionError("AutoGlowingTexture mixin not applied!");
     }
 }

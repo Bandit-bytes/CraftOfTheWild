@@ -34,6 +34,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
@@ -76,7 +77,8 @@ public class COTWCommonClient {
     }
 
     public static void registerColorHandlers(BiConsumer<ItemColor, ItemLike> register) {
-        COTWSpawnEggItem.getEggs().forEach(egg -> register.accept((stack, layer) -> egg.getColor(layer), egg));
+        // Item tints are ARGB since 1.21, so the eggs' RGB colors need a full alpha or they render invisible, as vanilla's do
+        COTWSpawnEggItem.getEggs().forEach(egg -> register.accept((stack, layer) -> FastColor.ARGB32.opaque(egg.getColor(layer)), egg));
     }
 
     public static <T extends LivingEntity & CustomMusicPlayer> void playCustomMusicFor(T boss) {

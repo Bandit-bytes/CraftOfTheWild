@@ -24,7 +24,7 @@ public class BeedleRenderer extends COTWMobRenderer<Beedle> {
 
             @Override
             protected RenderType getRenderType(Beedle animatable) {
-                return AutoGlowingTextureAccessor.craftofthewild$getRENDER_TYPE_FUNCTION().apply(GLOWMASK);
+                return AutoGlowingTextureAccessor.craftofthewild$getGLOWING_RENDER_TYPE().apply(GLOWMASK, false);
             }
 
             @Override
