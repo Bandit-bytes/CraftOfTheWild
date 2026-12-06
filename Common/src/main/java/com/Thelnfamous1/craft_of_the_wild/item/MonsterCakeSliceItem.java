@@ -1,6 +1,7 @@
 package com.Thelnfamous1.craft_of_the_wild.item;
 
 import com.Thelnfamous1.craft_of_the_wild.recipe.PotionInfusionRecipe;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -23,7 +24,7 @@ public class MonsterCakeSliceItem extends Item {
 
     @Override
     public ItemStack finishUsingItem(ItemStack usedItemStack, Level level, LivingEntity entity) {
-        Potion infusedPotion = PotionInfusionRecipe.getInfusedPotion(usedItemStack);
+        Holder<Potion> infusedPotion = PotionInfusionRecipe.getInfusedPotion(usedItemStack);
         ItemStack result = super.finishUsingItem(usedItemStack, level, entity);
         PotionInfusionRecipe.applyPotionEffects(level, entity, infusedPotion);
         return result;
@@ -32,14 +33,14 @@ public class MonsterCakeSliceItem extends Item {
     @Override
     public Component getName(ItemStack stack) {
         if (PotionInfusionRecipe.hasInfusedPotion(stack)) {
-            Potion infusedPotion = PotionInfusionRecipe.getInfusedPotion(stack);
+            Holder<Potion> infusedPotion = PotionInfusionRecipe.getInfusedPotion(stack);
             return Component.translatable(PotionInfusionRecipe.extendDescriptionIdWithInfused(stack), Component.translatable(PotionInfusionRecipe.getPotionDescriptionId(infusedPotion)));
         }
         return super.getName(stack);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        PotionInfusionRecipe.addInfusedPotionTooltip(stack, tooltip, 1.0F);
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        PotionInfusionRecipe.addInfusedPotionTooltip(stack, tooltip, 1.0F, context.tickRate());
     }
 }

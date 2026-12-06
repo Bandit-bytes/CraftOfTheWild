@@ -9,12 +9,10 @@
     "AbstractHorseMixin",
     "ApplyBonusCountMixin",
     "BonusLevelTableConditionMixin",
-    "CriteriaTriggersAccessor",
     "EntityAccessor",
     "EntityMixin",
     "FeaturePoolElementAccessor",
     "HorseInventoryMenuAccessor",
-    "HorseInventoryMenuMixin",
     "HorseInventoryMenuSaddleSlotMixin",
     "HorseMixin",
     "LivingEntityMixin",
@@ -28,8 +26,7 @@
     "TargetGoalMixin",
     "TargetingConditionsMixin",
     "VillagerHostilesSensorMixin",
-    "WalkNodeEvaluatorAccess",
-    "client.HorseInventoryScreenMixin"
+    "WalkNodeEvaluatorAccess"
   ],
   "client": [
     "LocalPlayerMixin",

@@ -3,6 +3,7 @@ package com.Thelnfamous1.craft_of_the_wild;
 import com.Thelnfamous1.craft_of_the_wild.client.COTWCommonClient;
 import com.Thelnfamous1.craft_of_the_wild.entity.CustomMusicPlayer;
 import com.Thelnfamous1.craft_of_the_wild.init.*;
+import com.Thelnfamous1.craft_of_the_wild.item.COTWArmorMaterials;
 import com.Thelnfamous1.craft_of_the_wild.item.COTWSpawnEggItem;
 import com.Thelnfamous1.craft_of_the_wild.mixin.SpawnEggItemAccessor;
 import com.Thelnfamous1.craft_of_the_wild.platform.Services;
@@ -22,6 +23,8 @@ public class COTWCommon {
     // write the majority of your code here and load it from your loader specific projects. This example has some
     // code that gets invoked by the entry point of the loader specific projects.
     public static void init() {
+        DataComponentInit.loadClass();
+        COTWArmorMaterials.loadClass();
         ItemInit.loadClass();
         BlockInit.loadClass();
         EntityInit.loadClass();
@@ -35,7 +38,7 @@ public class COTWCommon {
         StructurePoolElementTypeInit.loadClass();
         ParticleInit.loadClass();
         MobEffectInit.loadClass();
-        CriterionInit.registerAll();
+        CriterionInit.loadClass();
         VillagerProfessionInit.loadClass();
         RecipeSerializerInit.loadClass();
     }
@@ -46,7 +49,7 @@ public class COTWCommon {
     }
 
     public static ResourceLocation getResourceLocation(String path) {
-        return new ResourceLocation(Constants.MODID, path);
+        return ResourceLocation.fromNamespaceAndPath(Constants.MODID, path);
     }
 
     public static String makeDescriptionId(String prefix, String path) {
@@ -74,9 +77,9 @@ public class COTWCommon {
         if(attacker.getLastHurtByMob() == target || attacker.getBrain().isMemoryValue(MemoryModuleType.ANGRY_AT, target.getUUID())){
             return false;
         }
-        if(attacker.getType().is(COTWTags.RADIANT_DISGUISE_AFFECTS) && target.hasEffect(MobEffectInit.RADIANT_DISGUISE.get())){
+        if(attacker.getType().is(COTWTags.RADIANT_DISGUISE_AFFECTS) && target.hasEffect(MobEffectInit.RADIANT_DISGUISE.asHolder())){
             return true;
-        } else if(attacker.getType().is(COTWTags.BOKOLBIN_DISGUISE_AFFECTS) && target.hasEffect(MobEffectInit.BOKOBLIN_DISGUISE.get())){
+        } else if(attacker.getType().is(COTWTags.BOKOLBIN_DISGUISE_AFFECTS) && target.hasEffect(MobEffectInit.BOKOBLIN_DISGUISE.asHolder())){
             return true;
         }
         return false;

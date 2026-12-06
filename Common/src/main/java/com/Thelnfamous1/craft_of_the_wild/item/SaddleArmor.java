@@ -1,9 +1,10 @@
 package com.Thelnfamous1.craft_of_the_wild.item;
 
-import java.util.UUID;
+import com.Thelnfamous1.craft_of_the_wild.COTWCommon;
+import net.minecraft.resources.ResourceLocation;
 
 public interface SaddleArmor {
-    UUID SADDLE_ARMOR_MODIFIER_UUID = UUID.fromString("ba1190d5-a7d6-4b13-9602-bbd79624f163");
+    ResourceLocation SADDLE_ARMOR_MODIFIER_ID = COTWCommon.getResourceLocation("saddle_armor");
 
     int getProtection();
 }

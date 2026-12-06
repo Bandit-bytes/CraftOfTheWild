@@ -12,6 +12,9 @@ import com.Thelnfamous1.craft_of_the_wild.init.ParticleInit;
 import com.Thelnfamous1.craft_of_the_wild.init.SoundInit;
 import com.Thelnfamous1.craft_of_the_wild.platform.Services;
 import com.Thelnfamous1.craft_of_the_wild.util.COTWUtil;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
@@ -32,8 +35,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.*;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
@@ -57,22 +60,16 @@ public class StoneTalusArm extends AbstractHurtingProjectile implements GeoEntit
     }
 
     public StoneTalusArm(EntityType<? extends StoneTalusArm> type, Level level, LivingEntity shooter, double xDist, double yDist, double zDist) {
-        super(type, shooter, xDist, yDist, zDist, level);
+        super(type, shooter, new Vec3(xDist, yDist, zDist), level);
         this.applyPowerScaling();
-        COTWCommon.debug(Constants.DEBUG_STONE_TALUS_ARM, "{} was created with {}, {}, {} power within [-3.9, 3.9] range: {}, {}, {}",
+        COTWCommon.debug(Constants.DEBUG_STONE_TALUS_ARM, "{} was created with {} acceleration power and {} movement",
                 this,
-                this.xPower,
-                this.yPower,
-                this.zPower,
-                COTWUtil.isInRange(this.xPower, -3.9, 3.9),
-                COTWUtil.isInRange(this.yPower, -3.9, 3.9),
-                COTWUtil.isInRange(this.zPower, -3.9, 3.9));
+                this.accelerationPower,
+                this.getDeltaMovement());
     }
 
     protected void applyPowerScaling() {
-        this.xPower *= 4;
-        this.yPower *= 4;
-        this.zPower *= 4;
+        this.accelerationPower *= 4;
     }
 
     public StoneTalusArm(Level level, double x, double y, double z, double xDist, double yDist, double zDist) {
@@ -80,22 +77,18 @@ public class StoneTalusArm extends AbstractHurtingProjectile implements GeoEntit
     }
 
     public StoneTalusArm(EntityType<? extends StoneTalusArm> type, Level level, double x, double y, double z, double xDist, double yDist, double zDist) {
-        super(type, x, y, z, xDist, yDist, zDist, level);
+        super(type, x, y, z, new Vec3(xDist, yDist, zDist), level);
         this.applyPowerScaling();
-        COTWCommon.debug(Constants.DEBUG_STONE_TALUS_ARM, "{} was created with {}, {}, {} power within [-3.9, 3.9] range: {}, {}, {}",
+        COTWCommon.debug(Constants.DEBUG_STONE_TALUS_ARM, "{} was created with {} acceleration power and {} movement",
                 this,
-                this.xPower,
-                this.yPower,
-                this.zPower,
-                COTWUtil.isInRange(this.xPower, -3.9, 3.9),
-                COTWUtil.isInRange(this.yPower, -3.9, 3.9),
-                COTWUtil.isInRange(this.zPower, -3.9, 3.9));
+                this.accelerationPower,
+                this.getDeltaMovement());
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_VARIANT_ID, Variant.NORMAL.getId());
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_VARIANT_ID, Variant.NORMAL.getId());
     }
 
     @Override
@@ -193,9 +186,10 @@ public class StoneTalusArm extends AbstractHurtingProjectile implements GeoEntit
     }
 
     protected boolean applyDamage(LivingEntity target, @Nullable LivingEntity owner){
-        boolean hurt = target.hurt(DamageTypeInit.stoneTalusArm(this, owner), (float) this.getBaseDamage());
-        if (hurt && owner != null && target.isAlive()) {
-            this.doEnchantDamageEffects(owner, target);
+        DamageSource damageSource = DamageTypeInit.stoneTalusArm(this, owner);
+        boolean hurt = target.hurt(damageSource, (float) this.getBaseDamage());
+        if (hurt && owner != null && target.isAlive() && this.level() instanceof ServerLevel serverLevel) {
+            EnchantmentHelper.doPostAttackEffects(serverLevel, target, damageSource);
         }
         if(hurt && target.isAlive()){
             this.doPostDamageEffects(target);
@@ -252,14 +246,10 @@ public class StoneTalusArm extends AbstractHurtingProjectile implements GeoEntit
     public void recreateFromPacket(ClientboundAddEntityPacket packet) {
         super.recreateFromPacket(packet);
         this.applyPowerScaling();
-        COTWCommon.debug(Constants.DEBUG_STONE_TALUS_ARM, "{} was recreated with {}, {}, {} power within [-3.9, 3.9] range: {}, {}, {}",
+        COTWCommon.debug(Constants.DEBUG_STONE_TALUS_ARM, "{} was recreated with {} acceleration power and {} movement",
                 this,
-                this.xPower,
-                this.yPower,
-                this.zPower,
-                COTWUtil.isInRange(this.xPower, -3.9, 3.9),
-                COTWUtil.isInRange(this.yPower, -3.9, 3.9),
-                COTWUtil.isInRange(this.zPower, -3.9, 3.9));
+                this.accelerationPower,
+                this.getDeltaMovement());
     }
 
     @Override

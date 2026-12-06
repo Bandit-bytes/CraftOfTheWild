@@ -9,8 +9,14 @@ import com.Thelnfamous1.craft_of_the_wild.registration.RegistrationProvider;
 import com.Thelnfamous1.craft_of_the_wild.registration.RegistryObject;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.PaintingVariantTags;
@@ -36,16 +42,15 @@ public class ItemInit {
             .displayItems(
                     (itemDisplayParameters, output) -> {
                         addTabItems(output);
-                        generatePresetPaintings(output, (holder) -> {
+                        HolderLookup.RegistryLookup<PaintingVariant> paintingVariants = itemDisplayParameters.holders().lookupOrThrow(Registries.PAINTING_VARIANT);
+                        generatePresetPaintings(output, itemDisplayParameters.holders(), (holder) -> {
                             return holder.is(PaintingVariantTags.PLACEABLE);
-                        }, PaintingVariantInit.PAINTING_VARIANTS.getEntries().stream().map(paintingVariantRegistryObject -> itemDisplayParameters.holders().lookupOrThrow(Registries.PAINTING_VARIANT).getOrThrow(paintingVariantRegistryObject.getResourceKey())));
+                        }, PaintingVariantInit.getPaintings().stream().flatMap(painting -> paintingVariants.get(painting.key()).stream()));
                     }).title(Component.translatable("itemGroup." + Constants.MODID + ".tab"))
             .build());
     public static final ResourceLocation HYLIAN_CAPE_TEXTURE_LOCATION = COTWCommon.getResourceLocation("textures/models/armor/hylian_cape.png");
 
-    private static final Comparator<Holder<PaintingVariant>> PAINTING_COMPARATOR = Comparator.comparing(Holder::value, Comparator.<PaintingVariant>comparingInt((p_270004_) -> {
-        return p_270004_.getHeight() * p_270004_.getWidth();
-    }).thenComparing(PaintingVariant::getWidth));
+    private static final Comparator<Holder<PaintingVariant>> PAINTING_COMPARATOR = Comparator.comparing(Holder::value, Comparator.comparingInt(PaintingVariant::area).thenComparing(PaintingVariant::width));
 
     /**
      * Adds the mod's items to its creative tab in groups. Any item not listed here is added after the groups, so new items
@@ -85,11 +90,15 @@ public class ItemInit {
                 .forEach(item -> output.accept(new ItemStack(item)));
     }
 
-    private static void generatePresetPaintings(CreativeModeTab.Output pOutput, Predicate<Holder<PaintingVariant>> pPredicate, Stream<Holder.Reference<PaintingVariant>> referenceStream) {
+    private static void generatePresetPaintings(CreativeModeTab.Output pOutput, HolderLookup.Provider registries, Predicate<Holder<PaintingVariant>> pPredicate, Stream<Holder.Reference<PaintingVariant>> referenceStream) {
+        RegistryOps<Tag> registryOps = registries.createSerializationContext(NbtOps.INSTANCE);
         referenceStream.filter(pPredicate).sorted(PAINTING_COMPARATOR).forEach((paintingVariant) -> {
+            CustomData entityData = CustomData.EMPTY
+                    .update(registryOps, Painting.VARIANT_MAP_CODEC, paintingVariant)
+                    .getOrThrow()
+                    .update(tag -> tag.putString("id", "minecraft:painting"));
             ItemStack itemstack = new ItemStack(Items.PAINTING);
-            CompoundTag compoundtag = itemstack.getOrCreateTagElement("EntityTag");
-            Painting.storeVariant(compoundtag, paintingVariant);
+            itemstack.set(DataComponents.ENTITY_DATA, entityData);
             pOutput.accept(itemstack);
         });
     }
@@ -127,22 +136,22 @@ public class ItemInit {
             "music_disc_stables", 14, SoundInit.MUSIC_STABLES, 68, "Sophie Song");
 
     public static final RegistryObject<Item> EGG_PUDDING = ITEMS.register("egg_pudding", () ->
-            new BowlFoodItem(getItemProperties().stacksTo(1).food(new FoodProperties.Builder().nutrition(10).saturationMod(0.6F).build())));
+            new Item(getItemProperties().stacksTo(1).food(new FoodProperties.Builder().nutrition(10).saturationModifier(0.6F).usingConvertsTo(Items.BOWL).build())));
 
     public static final RegistryObject<Item> LUMINOUS_STONE = ITEMS.register("luminous_stone", () ->
             new RadiantItem(getItemProperties()));
 
     public static final RegistryObject<Item> RADIANT_HELMET = ITEMS.register("radiant_helmet", () ->
-            new RadiantArmorItem(COTWArmorMaterials.RADIANT, ArmorItem.Type.HELMET, getItemProperties()));
+            new RadiantArmorItem(COTWArmorMaterials.RADIANT.asHolder(), ArmorItem.Type.HELMET, getItemProperties().durability(ArmorItem.Type.HELMET.getDurability(COTWArmorMaterials.RADIANT_DURABILITY_MULTIPLIER))));
 
     public static final RegistryObject<Item> RADIANT_CHESTPLATE = ITEMS.register("radiant_chestplate", () ->
-            new RadiantArmorItem(COTWArmorMaterials.RADIANT, ArmorItem.Type.CHESTPLATE, getItemProperties()));
+            new RadiantArmorItem(COTWArmorMaterials.RADIANT.asHolder(), ArmorItem.Type.CHESTPLATE, getItemProperties().durability(ArmorItem.Type.CHESTPLATE.getDurability(COTWArmorMaterials.RADIANT_DURABILITY_MULTIPLIER))));
 
     public static final RegistryObject<Item> RADIANT_LEGGINGS = ITEMS.register("radiant_leggings", () ->
-            new RadiantArmorItem(COTWArmorMaterials.RADIANT, ArmorItem.Type.LEGGINGS, getItemProperties()));
+            new RadiantArmorItem(COTWArmorMaterials.RADIANT.asHolder(), ArmorItem.Type.LEGGINGS, getItemProperties().durability(ArmorItem.Type.LEGGINGS.getDurability(COTWArmorMaterials.RADIANT_DURABILITY_MULTIPLIER))));
 
     public static final RegistryObject<Item> RADIANT_BOOTS = ITEMS.register("radiant_boots", () ->
-            new RadiantArmorItem(COTWArmorMaterials.RADIANT, ArmorItem.Type.BOOTS, getItemProperties()));
+            new RadiantArmorItem(COTWArmorMaterials.RADIANT.asHolder(), ArmorItem.Type.BOOTS, getItemProperties().durability(ArmorItem.Type.BOOTS.getDurability(COTWArmorMaterials.RADIANT_DURABILITY_MULTIPLIER))));
 
     public static final RegistryObject<Item> MEDAL_OF_HONOR_TALUS = ITEMS.register("medal_of_honor_talus", () ->
             new MedalOfHonorTalusItem(getItemProperties()));
@@ -151,7 +160,7 @@ public class ItemInit {
             new Item(getItemProperties()));
 
     public static final RegistryObject<Item> BOKOBLIN_HELMET = ITEMS.register("bokoblin_helmet", () ->
-            new BokoblinArmorItem(COTWArmorMaterials.BOKOBLIN, ArmorItem.Type.HELMET, getItemProperties()));
+            new BokoblinArmorItem(COTWArmorMaterials.BOKOBLIN.asHolder(), ArmorItem.Type.HELMET, getItemProperties().durability(ArmorItem.Type.HELMET.getDurability(COTWArmorMaterials.BOKOBLIN_DURABILITY_MULTIPLIER))));
 
     public static final RegistryObject<Item> STONE_PEBBLIT_SPAWN_EGG = ITEMS.register("stone_pebblit_spawn_egg", () ->
             new COTWSpawnEggItem(EntityInit.STONE_PEBBLIT, 0xAAAAAA, 0x666666, getItemProperties()));
@@ -186,33 +195,33 @@ public class ItemInit {
     public static final RegistryObject<Item> TRAVELERS_SADDLE = ITEMS.register("travelers_saddle", () -> new TravelersSaddleItem(getItemProperties().stacksTo(1)));
 
     public static final RegistryObject<Item> MONSTER_HORSE_ARMOR = ITEMS.register("monster_horse_armor", () -> new COTWHorseArmorItem(
-            7,
+            COTWArmorMaterials.MONSTER_HORSE.asHolder(),
             COTWCommon.getResourceLocation("textures/entity/horse/armor/monster_horse_armor.png"),
             getItemProperties().stacksTo(1)));
 
     public static final RegistryObject<Item> HYLIAN_HELMET = ITEMS.register("hylian_helmet", () ->
-            new HylianAlternateArmorItem(COTWArmorMaterials.HYLIAN, ArmorItem.Type.HELMET, getItemProperties()));
+            new HylianAlternateArmorItem(COTWArmorMaterials.HYLIAN.asHolder(), ArmorItem.Type.HELMET, getItemProperties().durability(ArmorItem.Type.HELMET.getDurability(COTWArmorMaterials.HYLIAN_DURABILITY_MULTIPLIER))));
 
     public static final RegistryObject<Item> HYLIAN_CHESTPLATE = ITEMS.register("hylian_chestplate", () ->
-            new HylianArmorItem(COTWArmorMaterials.HYLIAN, ArmorItem.Type.CHESTPLATE, getItemProperties()));
+            new HylianArmorItem(COTWArmorMaterials.HYLIAN.asHolder(), ArmorItem.Type.CHESTPLATE, getItemProperties().durability(ArmorItem.Type.CHESTPLATE.getDurability(COTWArmorMaterials.HYLIAN_DURABILITY_MULTIPLIER))));
 
     public static final RegistryObject<Item> HYLIAN_LEGGINGS = ITEMS.register("hylian_leggings", () ->
-            new HylianArmorItem(COTWArmorMaterials.HYLIAN, ArmorItem.Type.LEGGINGS, getItemProperties()));
+            new HylianArmorItem(COTWArmorMaterials.HYLIAN.asHolder(), ArmorItem.Type.LEGGINGS, getItemProperties().durability(ArmorItem.Type.LEGGINGS.getDurability(COTWArmorMaterials.HYLIAN_DURABILITY_MULTIPLIER))));
 
     public static final RegistryObject<Item> HYLIAN_BOOTS = ITEMS.register("hylian_boots", () ->
-            new HylianArmorItem(COTWArmorMaterials.HYLIAN, ArmorItem.Type.BOOTS, getItemProperties()));
+            new HylianArmorItem(COTWArmorMaterials.HYLIAN.asHolder(), ArmorItem.Type.BOOTS, getItemProperties().durability(ArmorItem.Type.BOOTS.getDurability(COTWArmorMaterials.HYLIAN_DURABILITY_MULTIPLIER))));
 
     public static final RegistryObject<Item> MONSTER_EXTRACT = ITEMS.register("monster_extract", () ->
             new MonsterExtractItem(getItemProperties()));
 
-    public static final FoodProperties MONSTER_STEW_FOOD_PROPERTIES = (new FoodProperties.Builder()).nutrition(6).saturationMod(0.6F).build();
+    public static final FoodProperties MONSTER_STEW_FOOD_PROPERTIES = (new FoodProperties.Builder()).nutrition(6).saturationModifier(0.6F).usingConvertsTo(Items.BOWL).build();
     public static final RegistryObject<Item> MONSTER_STEW = ITEMS.register("monster_stew", () -> new MonsterStewItem(getItemProperties().stacksTo(1).food(MONSTER_STEW_FOOD_PROPERTIES)));
 
     public static final RegistryObject<Item> MONSTER_CAKE = ITEMS.register("monster_cake", () ->
             new InfusedPotionBlockItem(BlockInit.MONSTER_CAKE.get(), getItemProperties().stacksTo(1)));
 
     // One slice is worth one bite of a placed Monster Cake
-    public static final FoodProperties MONSTER_CAKE_SLICE_FOOD_PROPERTIES = (new FoodProperties.Builder()).nutrition(MonsterCakeBlock.CAKE_NUTRITION).saturationMod(MonsterCakeBlock.CAKE_SATURATION).fast().build();
+    public static final FoodProperties MONSTER_CAKE_SLICE_FOOD_PROPERTIES = (new FoodProperties.Builder()).nutrition(MonsterCakeBlock.CAKE_NUTRITION).saturationModifier(MonsterCakeBlock.CAKE_SATURATION).fast().build();
     public static final RegistryObject<Item> MONSTER_CAKE_SLICE = ITEMS.register("monster_cake_slice", () ->
             new MonsterCakeSliceItem(getItemProperties().food(MONSTER_CAKE_SLICE_FOOD_PROPERTIES)));
 
@@ -223,8 +232,9 @@ public class ItemInit {
             new COTWCustomWeaponItem(getItemProperties().durability(131), COTWTags.REPAIRS_WOODEN_MOP, 0.0F, 1.54F, 4.5F));
 
     private static RegistryObject<Item> registerMusicDisc(String path, int analogSignal, RegistryObject<SoundEvent> soundSupplier, int durationInSeconds, String author) {
+        ResourceKey<JukeboxSong> song = JukeboxSongInit.createSong(path, soundSupplier, durationInSeconds, analogSignal);
         return ITEMS.register(path, () ->
-                new COTWRecordItem(analogSignal, soundSupplier.get(), getItemProperties().stacksTo(1).rarity(Rarity.RARE), durationInSeconds, author));
+                new COTWRecordItem(song, getItemProperties().stacksTo(1).rarity(Rarity.RARE), author));
     }
 
     public static Item.Properties getItemProperties() {

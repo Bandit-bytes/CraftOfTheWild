@@ -34,7 +34,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.DyeableLeatherItem;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 
@@ -119,15 +119,9 @@ public class COTWCommonClient {
     }
 
     public static void registerItemColors(ItemColorRegistration colorRegistration) {
-        if(ItemInit.RADIANT_CHESTPLATE.get() instanceof DyeableLeatherItem){
-            colorRegistration.apply((itemStack, i) -> {
-                        if (i > 0) return -1; // overlay layer, no tint
-                        DyeableLeatherItem item = (DyeableLeatherItem) itemStack.getItem();
-                        // Only apply color if the stack has a custom color
-                        return item.hasCustomColor(itemStack) ? item.getColor(itemStack) : -1;
-                    },
-                    ItemInit.RADIANT_HELMET.get(), ItemInit.RADIANT_CHESTPLATE.get(), ItemInit.RADIANT_LEGGINGS.get(), ItemInit.RADIANT_BOOTS.get());
-        }
+        // Only tints a stack that has been dyed; Radiant armor is dyeable once it is in the minecraft:dyeable item tag
+        colorRegistration.apply((itemStack, i) -> i > 0 ? -1 : DyedItemColor.getOrDefault(itemStack, -1), // the overlay layer is never tinted
+                ItemInit.RADIANT_HELMET.get(), ItemInit.RADIANT_CHESTPLATE.get(), ItemInit.RADIANT_LEGGINGS.get(), ItemInit.RADIANT_BOOTS.get());
     }
 
     public static void registerModelLayers(ModelLayerRegistration callback){

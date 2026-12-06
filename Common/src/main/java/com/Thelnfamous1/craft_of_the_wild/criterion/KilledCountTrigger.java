@@ -1,30 +1,27 @@
 package com.Thelnfamous1.craft_of_the_wild.criterion;
 
 import com.Thelnfamous1.craft_of_the_wild.init.CriterionInit;
-import com.google.gson.JsonObject;
-import net.minecraft.advancements.critereon.*;
-import net.minecraft.resources.ResourceLocation;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.critereon.ContextAwarePredicate;
+import net.minecraft.advancements.critereon.CriterionValidator;
+import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
+import java.util.Optional;
+
+/** Triggers when a player kills an entity, once they have killed at least kill_count entities of that type. */
 public class KilledCountTrigger extends SimpleCriterionTrigger<KilledCountTrigger.TriggerInstance> {
-   final ResourceLocation id;
-
-   public KilledCountTrigger(ResourceLocation pId) {
-      this.id = pId;
-   }
 
    @Override
-   public ResourceLocation getId() {
-      return this.id;
-   }
-
-   @Override
-   public KilledCountTrigger.TriggerInstance createInstance(JsonObject pJson, ContextAwarePredicate pPredicate, DeserializationContext pDeserializationContext) {
-      return new KilledCountTrigger.TriggerInstance(this.id, pPredicate, EntityPredicate.fromJson(pJson, "entity", pDeserializationContext), pJson.get("kill_count").getAsInt());
+   public Codec<TriggerInstance> codec() {
+      return TriggerInstance.CODEC;
    }
 
    public void trigger(ServerPlayer pPlayer, Entity pEntity) {
@@ -32,36 +29,33 @@ public class KilledCountTrigger extends SimpleCriterionTrigger<KilledCountTrigge
       this.trigger(pPlayer, (instance) -> instance.matches(pPlayer, lootcontext));
    }
 
-   public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-      private final ContextAwarePredicate entityPredicate;
-      private final int killCount;
+   public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ContextAwarePredicate> entityPredicate,
+                                 int killCount) implements SimpleCriterionTrigger.SimpleInstance {
+      public static final Codec<TriggerInstance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                      EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
+                      EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("entity").forGetter(TriggerInstance::entityPredicate),
+                      Codec.INT.fieldOf("kill_count").forGetter(TriggerInstance::killCount))
+              .apply(instance, TriggerInstance::new));
 
-      public TriggerInstance(ResourceLocation pCriterion, ContextAwarePredicate pPlayer, ContextAwarePredicate pEntityPredicate, int pKillCount) {
-         super(pCriterion, pPlayer);
-         this.entityPredicate = pEntityPredicate;
-         this.killCount = pKillCount;
+      public static Criterion<TriggerInstance> playerKilledEntity(EntityPredicate pEntityPredicate, int amount) {
+         return CriterionInit.PLAYER_KILLED_ENTITY_COUNT.get().createCriterion(
+                 new TriggerInstance(Optional.empty(), Optional.of(EntityPredicate.wrap(pEntityPredicate)), amount));
       }
 
-      public static KilledCountTrigger.TriggerInstance playerKilledEntity(EntityPredicate pEntityPredicate, int amount) {
-         return new KilledCountTrigger.TriggerInstance(CriterionInit.PLAYER_KILLED_ENTITY_COUNT.id, ContextAwarePredicate.ANY, EntityPredicate.wrap(pEntityPredicate), amount);
+      public static Criterion<TriggerInstance> playerKilledEntity(EntityPredicate.Builder pEntityPredicateBuilder, int amount) {
+         return CriterionInit.PLAYER_KILLED_ENTITY_COUNT.get().createCriterion(
+                 new TriggerInstance(Optional.empty(), Optional.of(EntityPredicate.wrap(pEntityPredicateBuilder)), amount));
       }
-
-      public static KilledCountTrigger.TriggerInstance playerKilledEntity(EntityPredicate.Builder pEntityPredicateBuilder, int amount) {
-         return new KilledCountTrigger.TriggerInstance(CriterionInit.PLAYER_KILLED_ENTITY_COUNT.id, ContextAwarePredicate.ANY, EntityPredicate.wrap(pEntityPredicateBuilder.build()), amount);
-      }
-
 
       public boolean matches(ServerPlayer pPlayer, LootContext pContext) {
          return pPlayer.getStats().getValue(Stats.ENTITY_KILLED.get(pContext.getParam(LootContextParams.THIS_ENTITY).getType())) >= this.killCount
-                 && this.entityPredicate.matches(pContext);
+                 && (this.entityPredicate.isEmpty() || this.entityPredicate.get().matches(pContext));
       }
 
       @Override
-      public JsonObject serializeToJson(SerializationContext pConditions) {
-         JsonObject jsonobject = super.serializeToJson(pConditions);
-         jsonobject.add("entity", this.entityPredicate.toJson(pConditions));
-         jsonobject.addProperty("kill_count", this.killCount);
-         return jsonobject;
+      public void validate(CriterionValidator validator) {
+         SimpleCriterionTrigger.SimpleInstance.super.validate(validator);
+         validator.validateEntity(this.entityPredicate, ".entity");
       }
    }
 }

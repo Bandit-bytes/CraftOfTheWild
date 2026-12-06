@@ -1,5 +1,8 @@
 package com.Thelnfamous1.craft_of_the_wild.block;
 
+import net.minecraft.core.registries.Registries;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.MapCodec;
 import com.Thelnfamous1.craft_of_the_wild.init.BlockInit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
@@ -17,6 +20,12 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import org.jetbrains.annotations.Nullable;
 
 public class StoneTalusBoulderBlock extends BaseEntityBlock {
+    public static final MapCodec<StoneTalusBoulderBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            propertiesCodec(),
+            ResourceKey.codec(Registries.STRUCTURE).fieldOf("boulder_structure").forGetter(block -> block.stoneTalusBoulderStructure),
+            TagKey.codec(Registries.BLOCK).fieldOf("boulder_components").forGetter(block -> block.stoneTalusBoulderComponents),
+            TagKey.codec(Registries.ENTITY_TYPE).fieldOf("boulder_spawns").forGetter(block -> block.stoneTalusBoulderSpawns)
+    ).apply(instance, StoneTalusBoulderBlock::new));
     private final ResourceKey<Structure> stoneTalusBoulderStructure;
     private final TagKey<Block> stoneTalusBoulderComponents;
     private final TagKey<EntityType<?>> stoneTalusBoulderSpawns;
@@ -26,6 +35,11 @@ public class StoneTalusBoulderBlock extends BaseEntityBlock {
         this.stoneTalusBoulderStructure = stoneTalusBoulderStructure;
         this.stoneTalusBoulderComponents = stoneTalusBoulderComponents;
         this.stoneTalusBoulderSpawns = stoneTalusBoulderSpawns;
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
     }
 
     @Override

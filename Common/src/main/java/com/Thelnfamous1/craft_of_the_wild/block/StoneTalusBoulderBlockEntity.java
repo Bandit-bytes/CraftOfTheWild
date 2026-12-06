@@ -1,5 +1,6 @@
 package com.Thelnfamous1.craft_of_the_wild.block;
 
+import net.minecraft.core.HolderLookup;
 import com.Thelnfamous1.craft_of_the_wild.COTWCommon;
 import com.Thelnfamous1.craft_of_the_wild.Constants;
 import com.Thelnfamous1.craft_of_the_wild.init.BlockInit;
@@ -65,18 +66,18 @@ public class StoneTalusBoulderBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         if(tag.contains("boulder_structure", CompoundTag.TAG_STRING)){
-            ResourceLocation resourcelocation = new ResourceLocation(tag.getString("boulder_structure"));
+            ResourceLocation resourcelocation = ResourceLocation.parse(tag.getString("boulder_structure"));
             this.stoneTalusBoulderStructure = ResourceKey.create(Registries.STRUCTURE, resourcelocation);
         }
         if(tag.contains("boulder_components", CompoundTag.TAG_STRING)){
-            ResourceLocation resourcelocation = new ResourceLocation(tag.getString("boulder_components"));
+            ResourceLocation resourcelocation = ResourceLocation.parse(tag.getString("boulder_components"));
             this.stoneTalusBoulderComponents = TagKey.create(Registries.BLOCK, resourcelocation);
         }
         if(tag.contains("boulder_spawns", CompoundTag.TAG_STRING)){
-            ResourceLocation resourcelocation = new ResourceLocation(tag.getString("boulder_spawns"));
+            ResourceLocation resourcelocation = ResourceLocation.parse(tag.getString("boulder_spawns"));
             this.stoneTalusBoulderSpawns = TagKey.create(Registries.ENTITY_TYPE, resourcelocation);
         }
         if(tag.contains("destroyed_blocks")){
@@ -85,8 +86,8 @@ public class StoneTalusBoulderBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         if(this.stoneTalusBoulderStructure != null){
             tag.putString("boulder_structure", this.stoneTalusBoulderStructure.location().toString());
         }
@@ -106,7 +107,7 @@ public class StoneTalusBoulderBlockEntity extends BlockEntity {
             if(level.getNearestPlayer(center.x, center.y, center.z, 5, true) != null){
                 // Detect if we are within a designated associated structure
                 if(blockEntity.stoneTalusBoulderStructure != null){
-                    StructureStart boulderStructure = serverLevel.structureManager().getStructureWithPieceAt(blockPos, blockEntity.stoneTalusBoulderStructure);
+                    StructureStart boulderStructure = serverLevel.structureManager().getStructureWithPieceAt(blockPos, structure -> structure.is(blockEntity.stoneTalusBoulderStructure));
                     if(boulderStructure.isValid() && !boulderStructure.getPieces().isEmpty()){
                         StructurePiece structurePiece = boulderStructure.getPieces().get(0);
                         if(structurePiece instanceof PoolElementStructurePiece poolElementStructurePiece && poolElementStructurePiece.getElement() instanceof SinglePoolElement singlePoolElement){

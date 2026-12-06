@@ -1,6 +1,7 @@
 package com.Thelnfamous1.craft_of_the_wild.item;
 
 import com.Thelnfamous1.craft_of_the_wild.recipe.PotionInfusionRecipe;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +16,7 @@ public class InfusedPotionBlockItem extends BlockItem {
     @Override
     public Component getName(ItemStack $$0) {
         if(PotionInfusionRecipe.hasInfusedPotion($$0)){
-            Potion infusedPotion = PotionInfusionRecipe.getInfusedPotion($$0);
+            Holder<Potion> infusedPotion = PotionInfusionRecipe.getInfusedPotion($$0);
             return Component.translatable(PotionInfusionRecipe.extendDescriptionIdWithInfused($$0), Component.translatable(PotionInfusionRecipe.getPotionDescriptionId(infusedPotion)));
         }
         return super.getName($$0);

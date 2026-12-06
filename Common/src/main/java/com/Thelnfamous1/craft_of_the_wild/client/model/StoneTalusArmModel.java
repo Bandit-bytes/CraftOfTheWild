@@ -3,8 +3,8 @@ package com.Thelnfamous1.craft_of_the_wild.client.model;
 import com.Thelnfamous1.craft_of_the_wild.entity.talus.arm.StoneTalusArm;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
-import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 
 import java.util.HashMap;
@@ -29,7 +29,7 @@ public class StoneTalusArmModel<T extends StoneTalusArm> extends DefaultedEntity
     }
 
     private void rotateArm(float yRot, float xRot) {
-        CoreGeoBone arm = this.getAnimationProcessor().getBone("all");
+        GeoBone arm = this.getAnimationProcessor().getBone("all");
         if(arm != null){
             arm.setRotY(-yRot * Mth.DEG_TO_RAD);
             arm.setRotX(-xRot * Mth.DEG_TO_RAD);

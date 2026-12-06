@@ -26,14 +26,14 @@ public class MedalOfHonorTalusItem extends Item implements Equipable {
     }
 
     public static boolean hasStatusEffect(LivingEntity wearer){
-        return wearer.hasEffect(MobEffectInit.MEDAL_OF_HONOR_TALUS.get());
+        return wearer.hasEffect(MobEffectInit.MEDAL_OF_HONOR_TALUS.asHolder());
     }
 
     public static void checkTick(LivingEntity wearer) {
         //if (wearer.level().isClientSide()) return;
 
         if (isMedalOfHonorTalusEquipped(wearer)) {
-            wearer.addEffect(new MobEffectInstance(MobEffectInit.MEDAL_OF_HONOR_TALUS.get(), MIN_DURATION, 0, false, false, true));
+            wearer.addEffect(new MobEffectInstance(MobEffectInit.MEDAL_OF_HONOR_TALUS.asHolder(), MIN_DURATION, 0, false, false, true));
         }
     }
 

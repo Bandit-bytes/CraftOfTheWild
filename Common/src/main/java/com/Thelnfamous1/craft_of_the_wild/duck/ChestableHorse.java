@@ -1,5 +1,7 @@
 package com.Thelnfamous1.craft_of_the_wild.duck;
 
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.SimpleContainer;
@@ -11,8 +13,11 @@ public interface ChestableHorse {
     String CHESTED_HORSE_NBT_TAG_KEY = "ChestedHorse";
     String INVENTORY_SLOT_TAG_KEY = "Slot";
     String INVENTORY_ITEMS_TAG_KEY = "Items";
-    int DEFAULT_UNCHESTED_HORSE_INVENTORY_SIZE = 2;
+    /** Just the saddle slot; since 1.20.5 horse armor is an equipment slot, not part of the inventory. */
+    int DEFAULT_UNCHESTED_HORSE_INVENTORY_SIZE = AbstractHorse.INV_BASE_COUNT;
     int DEFAULT_CHESTED_HORSE_INVENTORY_COLUMNS = 5;
+    /** Saved slot numbers are one higher than inventory slots, as they were when the armor slot was slot 1, so older saves still load. */
+    int SAVED_SLOT_OFFSET = 1;
 
     boolean craft_of_the_wild$hasChest();
 
@@ -22,11 +27,7 @@ public interface ChestableHorse {
         return DEFAULT_CHESTED_HORSE_INVENTORY_COLUMNS;
     }
 
-    default int craft_of_the_wild$getChestedInventorySize(){
-        return DEFAULT_UNCHESTED_HORSE_INVENTORY_SIZE + (3 * this.craft_of_the_wild$getInventoryColumns());
-    }
-
-    default void craft_of_the_wild$writeChestableData(CompoundTag pCompound, SimpleContainer inventory){
+    default void craft_of_the_wild$writeChestableData(CompoundTag pCompound, SimpleContainer inventory, HolderLookup.Provider registries){
         pCompound.putBoolean(CHESTED_HORSE_NBT_TAG_KEY, this.craft_of_the_wild$hasChest());
         if (this.craft_of_the_wild$hasChest()) {
             ListTag listtag = new ListTag();
@@ -35,9 +36,8 @@ public interface ChestableHorse {
                 ItemStack itemstack = inventory.getItem(i);
                 if (!itemstack.isEmpty()) {
                     CompoundTag compoundtag = new CompoundTag();
-                    compoundtag.putByte(INVENTORY_SLOT_TAG_KEY, (byte)i);
-                    itemstack.save(compoundtag);
-                    listtag.add(compoundtag);
+                    compoundtag.putByte(INVENTORY_SLOT_TAG_KEY, (byte)(i + SAVED_SLOT_OFFSET));
+                    listtag.add(itemstack.save(registries, compoundtag));
                 }
             }
 
@@ -45,7 +45,7 @@ public interface ChestableHorse {
         }
     }
 
-    default void craft_of_the_wild$readChestableData(CompoundTag pCompound, @Nullable Entity chestedEntity){
+    default void craft_of_the_wild$readChestableData(CompoundTag pCompound, @Nullable Entity chestedEntity, HolderLookup.Provider registries){
         this.craft_of_the_wild$setChest(pCompound.getBoolean(CHESTED_HORSE_NBT_TAG_KEY));
         //this.createInventory();
         this.craft_of_the_wild$createChestableInventory(); // re-creates inventory, replacing the field entirely
@@ -54,8 +54,8 @@ public interface ChestableHorse {
 
             for(int i = 0; i < inventoryItemsTag.size(); ++i) {
                 CompoundTag inventoryItemTag = inventoryItemsTag.getCompound(i);
-                ItemStack inventoryItem = ItemStack.of(inventoryItemTag);
-                int slot = inventoryItemTag.getByte(INVENTORY_SLOT_TAG_KEY) & 255;
+                ItemStack inventoryItem = ItemStack.parse(registries, inventoryItemTag).orElse(ItemStack.EMPTY);
+                int slot = (inventoryItemTag.getByte(INVENTORY_SLOT_TAG_KEY) & 255) - SAVED_SLOT_OFFSET;
                 SimpleContainer inventory = this.craft_of_the_wild$getChestableInventory();
                 if (slot >= DEFAULT_UNCHESTED_HORSE_INVENTORY_SIZE && slot < inventory.getContainerSize()) {
                     inventory.setItem(slot, inventoryItem);

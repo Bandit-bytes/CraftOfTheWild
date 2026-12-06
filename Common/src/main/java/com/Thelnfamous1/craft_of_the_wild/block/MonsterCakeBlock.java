@@ -6,7 +6,7 @@ import com.Thelnfamous1.craft_of_the_wild.util.COTWTags;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -15,11 +15,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -44,6 +44,7 @@ import java.util.List;
 import java.util.Map;
 
 public class MonsterCakeBlock extends BaseEntityBlock{
+    public static final MapCodec<MonsterCakeBlock> CODEC = simpleCodec(MonsterCakeBlock::new);
     public static final int MAX_BITES = 3;
     public static final IntegerProperty BITES = IntegerProperty.create("bites", 0, MAX_BITES);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -128,6 +129,11 @@ public class MonsterCakeBlock extends BaseEntityBlock{
     }
 
     @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
     public VoxelShape getShape(BlockState $$0, BlockGetter $$1, BlockPos $$2, CollisionContext $$3) {
         return MonsterCakeBlock.SHAPES_BY_FACING.get($$0.getValue(FACING))[$$0.getValue(BITES)];
     }
@@ -149,27 +155,29 @@ public class MonsterCakeBlock extends BaseEntityBlock{
     }
 
     @Override
-    public InteractionResult use(BlockState $$0, Level $$1, BlockPos $$2, Player $$3, InteractionHand $$4, BlockHitResult $$5) {
-        ItemStack $$6 = $$3.getItemInHand($$4);
-
-        if ($$6.is(COTWTags.SLICES_MONSTER_CAKE)) {
-            if (!$$1.isClientSide) {
-                MonsterCakeBlock.cutSlice($$1, $$2, $$0, $$3);
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (stack.is(COTWTags.SLICES_MONSTER_CAKE)) {
+            if (!level.isClientSide) {
+                MonsterCakeBlock.cutSlice(level, pos, state, player);
             }
-            return InteractionResult.sidedSuccess($$1.isClientSide);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
 
-        if ($$1.isClientSide) {
-            if (MonsterCakeBlock.eat($$1, $$2, $$0, $$3).consumesAction()) {
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (level.isClientSide) {
+            if (MonsterCakeBlock.eat(level, pos, state, player).consumesAction()) {
                 return InteractionResult.SUCCESS;
             }
 
-            if ($$6.isEmpty()) {
+            if (player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
                 return InteractionResult.CONSUME;
             }
         }
 
-        return MonsterCakeBlock.eat($$1, $$2, $$0, $$3);
+        return MonsterCakeBlock.eat(level, pos, state, player);
     }
 
     protected static InteractionResult eat(Level $$0, BlockPos $$1, BlockState $$2, Player $$3) {
@@ -241,7 +249,7 @@ public class MonsterCakeBlock extends BaseEntityBlock{
     }
 
     @Override
-    public boolean isPathfindable(BlockState $$0, BlockGetter $$1, BlockPos $$2, PathComputationType $$3) {
+    protected boolean isPathfindable(BlockState $$0, PathComputationType $$3) {
         return false;
     }
 
@@ -257,29 +265,7 @@ public class MonsterCakeBlock extends BaseEntityBlock{
     }
 
     @Override
-    public void setPlacedBy(Level level, BlockPos pos, BlockState state,
-                            @Nullable LivingEntity placer, ItemStack stack) {
-        if (!level.isClientSide) {
-            BlockEntity be = level.getBlockEntity(pos);
-
-            if (be instanceof MonsterCakeBlockEntity potionBE) {
-                CompoundTag blockEntityData = BlockItem.getBlockEntityData(stack);
-                if(blockEntityData == null){
-                    blockEntityData = new CompoundTag();
-                }
-                if(!PotionInfusionRecipe.hasInfusedPotion(blockEntityData) && PotionInfusionRecipe.hasInfusedPotion(stack)){
-                    PotionInfusionRecipe.setInfusedPotion(blockEntityData, PotionInfusionRecipe.getInfusedPotion(stack));
-                    BlockItem.setBlockEntityData(stack, be.getType(), blockEntityData);
-                }
-                potionBE.load(blockEntityData);
-            }
-        }
-    }
-
-    @Override
-    public void appendHoverText(ItemStack $$0, @Nullable BlockGetter $$1, List<Component> $$2, TooltipFlag $$3) {
-        CompoundTag dataContainingInfusedPotion = PotionInfusionRecipe.hasInfusedPotion($$0) ? $$0.getTag() : BlockItem.getBlockEntityData($$0);
-        PotionUtils.addPotionTooltip(PotionInfusionRecipe.getAllInfusedEffects(dataContainingInfusedPotion), $$2, 1.0F);
-
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        PotionInfusionRecipe.addInfusedPotionTooltip(stack, tooltip, 1.0F, context.tickRate());
     }
 }

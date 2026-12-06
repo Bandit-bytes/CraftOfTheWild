@@ -1,5 +1,8 @@
 package com.Thelnfamous1.craft_of_the_wild.structure;
 
+import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
+import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
+import com.mojang.serialization.MapCodec;
 import com.Thelnfamous1.craft_of_the_wild.init.WorldGenInit;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
@@ -8,7 +11,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
@@ -34,7 +36,7 @@ public class FlatJigsawStructure extends Structure {
     /** The footprint is sampled on a grid of this many points per axis, corners included. */
     private static final int SAMPLES_PER_AXIS = 5;
 
-    public static final Codec<FlatJigsawStructure> CODEC = ExtraCodecs.validate(RecordCodecBuilder.mapCodec(instance -> instance.group(
+    public static final MapCodec<FlatJigsawStructure> CODEC = RecordCodecBuilder.<FlatJigsawStructure>mapCodec(instance -> instance.group(
             settingsCodec(instance),
             StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(structure -> structure.startPool),
             ResourceLocation.CODEC.optionalFieldOf("start_jigsaw_name").forGetter(structure -> structure.startJigsawName),
@@ -44,7 +46,7 @@ public class FlatJigsawStructure extends Structure {
             Heightmap.Types.CODEC.optionalFieldOf("project_start_to_heightmap").forGetter(structure -> structure.projectStartToHeightmap),
             Codec.intRange(1, MAX_TOTAL_STRUCTURE_RANGE).fieldOf("max_distance_from_center").forGetter(structure -> structure.maxDistanceFromCenter),
             Codec.intRange(0, 4064).fieldOf("max_terrain_height_difference").forGetter(structure -> structure.maxTerrainHeightDifference)
-    ).apply(instance, FlatJigsawStructure::new)), FlatJigsawStructure::verifyRange).codec();
+    ).apply(instance, FlatJigsawStructure::new)).validate(FlatJigsawStructure::verifyRange);
 
     private final Holder<StructureTemplatePool> startPool;
     private final Optional<ResourceLocation> startJigsawName;
@@ -83,7 +85,8 @@ public class FlatJigsawStructure extends Structure {
         int startY = this.startHeight.sample(context.random(), new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor()));
         BlockPos startPos = new BlockPos(chunkPos.getMinBlockX(), startY, chunkPos.getMinBlockZ());
         return JigsawPlacement.addPieces(context, this.startPool, this.startJigsawName, this.maxDepth, startPos, this.useExpansionHack,
-                        this.projectStartToHeightmap, this.maxDistanceFromCenter)
+                        this.projectStartToHeightmap, this.maxDistanceFromCenter, PoolAliasLookup.EMPTY,
+                        JigsawStructure.DEFAULT_DIMENSION_PADDING, JigsawStructure.DEFAULT_LIQUID_SETTINGS)
                 .flatMap(stub -> {
                     // Assemble the pieces now to learn the real footprint, and hand the assembled pieces on so they aren't built twice
                     StructurePiecesBuilder pieces = stub.getPiecesBuilder();

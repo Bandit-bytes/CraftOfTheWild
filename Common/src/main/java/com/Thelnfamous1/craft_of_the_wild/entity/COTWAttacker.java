@@ -6,6 +6,8 @@ import com.Thelnfamous1.craft_of_the_wild.entity.ai.controller.AttackingLookCont
 import com.Thelnfamous1.craft_of_the_wild.init.DamageTypeInit;
 import com.Thelnfamous1.craft_of_the_wild.init.ParticleInit;
 import com.Thelnfamous1.craft_of_the_wild.util.COTWUtil;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -37,9 +39,9 @@ public abstract class COTWAttacker<T extends AnimatedAttacker.AttackType> extend
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_ATTACKING, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_ATTACKING, false);
     }
 
     @Override
@@ -147,26 +149,23 @@ public abstract class COTWAttacker<T extends AnimatedAttacker.AttackType> extend
     protected boolean modifiedDoHurtTarget(Entity target, double baseDamageModifier, boolean isAreaOfEffect) {
         float attackDamage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE);
         attackDamage *= baseDamageModifier;
-        float attackKnockback = (float) this.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
-        if (target instanceof LivingEntity livingTarget) {
-            attackDamage += EnchantmentHelper.getDamageBonus(this.getMainHandItem(), livingTarget.getMobType());
-            attackKnockback += (float) EnchantmentHelper.getKnockbackBonus(this);
+        DamageSource damageSource = isAreaOfEffect ? DamageTypeInit.mobAreaOfEffectAttack(this) : this.level().damageSources().mobAttack(this);
+        // Since 1.21 enchantments, Fire Aspect included, apply through these hooks
+        if (this.level() instanceof ServerLevel serverLevel) {
+            attackDamage = EnchantmentHelper.modifyDamage(serverLevel, this.getWeaponItem(), target, damageSource, attackDamage);
         }
 
-        int fireAspect = EnchantmentHelper.getFireAspect(this);
-        if (fireAspect > 0) {
-            target.setSecondsOnFire(fireAspect * 4);
-        }
-
-        boolean hurt = target.hurt(isAreaOfEffect ? DamageTypeInit.mobAreaOfEffectAttack(this) : this.level().damageSources().mobAttack(this),
-                attackDamage);
+        boolean hurt = target.hurt(damageSource, attackDamage);
         if (hurt) {
+            float attackKnockback = this.getKnockback(target, damageSource);
             if (attackKnockback > 0.0F && target instanceof LivingEntity livingTarget) {
                 livingTarget.knockback(attackKnockback * 0.5F, Mth.sin(this.getYRot() * Mth.DEG_TO_RAD), -Mth.cos(this.getYRot() * Mth.DEG_TO_RAD));
                 this.setDeltaMovement(this.getDeltaMovement().multiply(0.6, 1.0, 0.6));
             }
 
-            this.doEnchantDamageEffects(this, target);
+            if (this.level() instanceof ServerLevel serverLevel) {
+                EnchantmentHelper.doPostAttackEffects(serverLevel, target, damageSource);
+            }
             this.setLastHurtMob(target);
             this.doPostDamageEffects(target);
         }
@@ -191,12 +190,10 @@ public abstract class COTWAttacker<T extends AnimatedAttacker.AttackType> extend
         return distanceSqr <= this.getMeleeAttackRangeSqr(target, radiusScale);
     }
 
-    @Override
     public double getPerceivedTargetDistanceSquareForMeleeAttack(LivingEntity target) {
         return COTWUtil.getDistSqrBetweenHitboxes(this, target);
     }
 
-    @Override
     public double getMeleeAttackRangeSqr(LivingEntity target) {
         return this.getMeleeAttackRangeSqr(target, 1);
     }
@@ -206,7 +203,8 @@ public abstract class COTWAttacker<T extends AnimatedAttacker.AttackType> extend
         if (currentAttackType != null) {
             return Mth.square(this.getAttackRadius(currentAttackType) * radiusScale);
         } else {
-            return super.getMeleeAttackRangeSqr(target);
+            // Mob#getMeleeAttackRangeSqr, which 1.20.5 removed
+            return this.getBbWidth() * 2.0F * this.getBbWidth() * 2.0F + target.getBbWidth();
         }
     }
 

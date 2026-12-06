@@ -46,7 +46,7 @@ public class StoneTalusPiece extends ScatteredFeaturePiece {
                     if (stoneTalus != null) {
                         stoneTalus.setPersistenceRequired();
                         stoneTalus.moveTo((double)blockpos.getX() + 0.5D, blockpos.getY(), (double)blockpos.getZ() + 0.5D, 0.0F, 0.0F);
-                        stoneTalus.finalizeSpawn(worldGenLevel, worldGenLevel.getCurrentDifficultyAt(blockpos), MobSpawnType.STRUCTURE, null, null);
+                        stoneTalus.finalizeSpawn(worldGenLevel, worldGenLevel.getCurrentDifficultyAt(blockpos), MobSpawnType.STRUCTURE, null);
                         worldGenLevel.addFreshEntityWithPassengers(stoneTalus);
                     }
                 }

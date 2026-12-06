@@ -1,5 +1,6 @@
 package com.Thelnfamous1.craft_of_the_wild.mixin;
 
+import net.minecraft.core.Holder;
 import com.Thelnfamous1.craft_of_the_wild.item.MedalOfHonorTalusItem;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -17,13 +18,13 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public class BonusLevelTableConditionMixin {
 
     @Shadow @Final
-    Enchantment enchantment;
+    private Holder<Enchantment> enchantment;
 
     @ModifyVariable(method = "test(Lnet/minecraft/world/level/storage/loot/LootContext;)Z", at = @At(value = "STORE", ordinal = 0), ordinal = 0)
     private int modify_efficiencyLevel_getDestroySpeed(int original, LootContext context){
         LivingEntity entity = context.hasParam(LootContextParams.THIS_ENTITY) ?
                 context.getParam(LootContextParams.THIS_ENTITY) instanceof LivingEntity living ? living : null : null;
-        if(this.enchantment == Enchantments.BLOCK_FORTUNE && entity != null && MedalOfHonorTalusItem.hasStatusEffect(entity)){
+        if(this.enchantment.is(Enchantments.FORTUNE) && entity != null && MedalOfHonorTalusItem.hasStatusEffect(entity)){
             original += 2;
         }
         return original;

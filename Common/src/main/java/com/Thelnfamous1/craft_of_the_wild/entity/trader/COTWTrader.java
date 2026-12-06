@@ -1,5 +1,9 @@
 package com.Thelnfamous1.craft_of_the_wild.entity.trader;
 
+import com.Thelnfamous1.craft_of_the_wild.COTWCommon;
+import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.util.Mth;
+import net.minecraft.nbt.NbtOps;
 import com.Thelnfamous1.craft_of_the_wild.Constants;
 import com.Thelnfamous1.craft_of_the_wild.compat.customvillagertrades.CustomVillagerTradesCompat;
 import com.Thelnfamous1.craft_of_the_wild.entity.COTWMob;
@@ -13,7 +17,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -52,9 +55,9 @@ public abstract class COTWTrader extends COTWMob implements Npc, COTWVillager {
 
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_TRADING, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_TRADING, false);
     }
 
     @Override
@@ -97,7 +100,7 @@ public abstract class COTWTrader extends COTWMob implements Npc, COTWVillager {
         this.rewardTradeXp(merchantOffer);
         Player tradingPlayer = this.getTradingPlayer();
         if (tradingPlayer instanceof ServerPlayer serverTradingPlayer) {
-            CriterionInit.TRADE.trigger(serverTradingPlayer, this, merchantOffer.getResult());
+            CriterionInit.TRADE.get().trigger(serverTradingPlayer, this, merchantOffer.getResult());
         }
         if (!this.level().isClientSide && this.notifyTradeSoundCooldown == 0) {
             this.playNotifyTradeSound();
@@ -283,9 +286,12 @@ public abstract class COTWTrader extends COTWMob implements Npc, COTWVillager {
         this.numberOfRestocksToday = 0;
     }
 
+    // ServerGamePacketListenerImpl.MAX_INTERACTION_DISTANCE before 1.20.5, which was already squared
+    private static final double TRADING_PLAYER_MAX_DISTANCE = Mth.square(6.0);
+
     private boolean isCloseEnoughToTradingPlayer() {
         Player tradingPlayer = this.getTradingPlayer();
-        return tradingPlayer != null && this.closerThan(tradingPlayer, ServerGamePacketListenerImpl.MAX_INTERACTION_DISTANCE);
+        return tradingPlayer != null && this.closerThan(tradingPlayer, TRADING_PLAYER_MAX_DISTANCE);
     }
 
     @Override
@@ -300,9 +306,11 @@ public abstract class COTWTrader extends COTWMob implements Npc, COTWVillager {
     @Override
     public void addAdditionalSaveData(CompoundTag pCompound) {
         super.addAdditionalSaveData(pCompound);
-        MerchantOffers merchantoffers = this.getOffers();
-        if (!merchantoffers.isEmpty()) {
-            pCompound.put("Offers", merchantoffers.createTag());
+        if (!this.level().isClientSide) {
+            MerchantOffers merchantoffers = this.getOffers();
+            if (!merchantoffers.isEmpty()) {
+                pCompound.put("Offers", MerchantOffers.CODEC.encodeStart(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), merchantoffers).getOrThrow());
+            }
         }
         pCompound.putLong("LastRestock", this.lastRestockGameTime);
         pCompound.putInt("RestocksToday", this.numberOfRestocksToday);
@@ -311,8 +319,11 @@ public abstract class COTWTrader extends COTWMob implements Npc, COTWVillager {
     @Override
     public void readAdditionalSaveData(CompoundTag pCompound) {
         super.readAdditionalSaveData(pCompound);
-        if (pCompound.contains("Offers", Tag.TAG_COMPOUND)) {
-            this.offers = new MerchantOffers(pCompound.getCompound("Offers"));
+        if (pCompound.contains("Offers")) {
+            MerchantOffers.CODEC
+                    .parse(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), pCompound.get("Offers"))
+                    .resultOrPartial(error -> Constants.LOG.warn("Failed to load offers: {}", error))
+                    .ifPresent(offers -> this.offers = offers);
         }
         this.lastRestockGameTime = pCompound.getLong("LastRestock");
         this.setCanPickUpLoot(true);
@@ -348,9 +359,9 @@ public abstract class COTWTrader extends COTWMob implements Npc, COTWVillager {
 
     @Nullable
     @Override
-    public Entity changeDimension(ServerLevel level) {
+    public Entity changeDimension(DimensionTransition transition) {
         this.stopTrading();
-        return super.changeDimension(level);
+        return super.changeDimension(transition);
     }
 
     @Override

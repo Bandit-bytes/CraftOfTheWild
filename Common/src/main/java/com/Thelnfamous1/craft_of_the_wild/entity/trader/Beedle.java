@@ -1,5 +1,6 @@
 package com.Thelnfamous1.craft_of_the_wild.entity.trader;
 
+import com.Thelnfamous1.craft_of_the_wild.duck.CustomDimensionsEntity;
 import com.Thelnfamous1.craft_of_the_wild.entity.COTWMob;
 import com.Thelnfamous1.craft_of_the_wild.entity.ai.COTWSharedAi;
 import com.Thelnfamous1.craft_of_the_wild.entity.ai.behavior.*;
@@ -14,6 +15,7 @@ import com.Thelnfamous1.craft_of_the_wild.util.COTWUtil;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -58,12 +60,12 @@ import net.tslat.smartbrainlib.api.core.sensor.vanilla.HurtBySensor;
 import net.tslat.smartbrainlib.api.core.sensor.vanilla.NearbyLivingEntitySensor;
 import net.tslat.smartbrainlib.util.BrainUtils;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimatableManager;
 
 import java.util.List;
 import java.util.Map;
 
-public class Beedle extends COTWTrader implements SmartBrainOwner<Beedle> {
+public class Beedle extends COTWTrader implements SmartBrainOwner<Beedle>, CustomDimensionsEntity {
     public static final int NUMBER_OF_TRADE_SLOTS = 7;
     private static final int DEATH_TIME = COTWUtil.secondsToTicks(2.0F);
     private static final EntityDataAccessor<Boolean> DATA_LIGHT_ON = SynchedEntityData.defineId(Beedle.class, EntityDataSerializers.BOOLEAN);
@@ -72,7 +74,7 @@ public class Beedle extends COTWTrader implements SmartBrainOwner<Beedle> {
 
     public Beedle(EntityType<? extends Beedle> $$0, Level $$1) {
         super($$0, $$1);
-        this.setMaxUpStep(1.0F); // Beedle can step up 1 block without triggering a jump
+        this.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1.0F); // Beedle can step up 1 block without triggering a jump
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -80,9 +82,9 @@ public class Beedle extends COTWTrader implements SmartBrainOwner<Beedle> {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_LIGHT_ON, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_LIGHT_ON, false);
     }
 
     @Override
@@ -209,7 +211,7 @@ public class Beedle extends COTWTrader implements SmartBrainOwner<Beedle> {
 
     @Override
     protected SmartBrainProvider<Beedle> brainProvider() {
-        return new SmartBrainProvider<>(this, true, false);
+        return new SmartBrainProvider<>(this);
     }
 
     @Override
@@ -347,14 +349,15 @@ public class Beedle extends COTWTrader implements SmartBrainOwner<Beedle> {
         });
     }
 
+    @Nullable
     @Override
-    public EntityDimensions getDimensions(Pose pose) {
+    public EntityDimensions craft_of_the_wild$getCustomDimensions(Pose pose) {
         if(pose == Pose.DYING){
             return EntityInit.BEEDLE_DYING;
         } else if(pose == Pose.SLEEPING || !this.isWalking()){
             return EntityInit.BEEDLE_SITTING;
         }
-        return super.getDimensions(pose);
+        return null;
     }
 
     private static OneRandomBehaviour<Beedle> getMinimalLookBehavior(Beedle beedle) {
@@ -371,9 +374,9 @@ public class Beedle extends COTWTrader implements SmartBrainOwner<Beedle> {
     }
 
     @Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, @Nullable SpawnGroupData pSpawnData, @Nullable CompoundTag pDataTag) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, @Nullable SpawnGroupData pSpawnData) {
         this.initMemories(pLevel);
-        return super.finalizeSpawn(pLevel, pDifficulty, pReason, pSpawnData, pDataTag);
+        return super.finalizeSpawn(pLevel, pDifficulty, pReason, pSpawnData);
     }
 
     protected void initMemories(ServerLevelAccessor pLevel) {
@@ -432,12 +435,7 @@ public class Beedle extends COTWTrader implements SmartBrainOwner<Beedle> {
     }
 
     @Override
-    protected float getStandingEyeHeight(Pose $$0, EntityDimensions $$1) {
-        return super.getStandingEyeHeight($$0, $$1);
-    }
-
-    @Override
-    public boolean canBeLeashed(Player player) {
+    public boolean canBeLeashed() {
         return false;
     }
 

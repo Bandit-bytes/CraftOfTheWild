@@ -6,9 +6,9 @@ import com.Thelnfamous1.craft_of_the_wild.entity.pebblit.StonePebblit;
 import com.Thelnfamous1.craft_of_the_wild.entity.talus.StoneTalus;
 import com.Thelnfamous1.craft_of_the_wild.entity.trader.Kilton;
 import net.minecraft.world.entity.Pose;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
 
 public class COTWAnimations {
     public static RawAnimation WALK = RawAnimation.begin().thenLoop("walk"); // continuous animation

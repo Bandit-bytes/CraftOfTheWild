@@ -60,7 +60,7 @@ public class SpawnEntityFeature extends Feature<SpawnEntityFeature.EntityConfig>
 			// as structures generate well outside of the instant-despawn range
 			// so there's no point in making transient entities via structure generation
 			mob.setPersistenceRequired();
-			Services.PLATFORM.onFinalizeSpawn(mob, worldGenLevel, worldGenLevel.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null, entity.saveWithoutId(new CompoundTag()));
+			Services.PLATFORM.onFinalizeSpawn(mob, worldGenLevel, worldGenLevel.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
             
 		}
 		// add entity and any riders

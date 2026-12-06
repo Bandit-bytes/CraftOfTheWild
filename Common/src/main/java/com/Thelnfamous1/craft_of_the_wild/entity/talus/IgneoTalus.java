@@ -66,7 +66,7 @@ public class IgneoTalus extends StoneTalus {
             if(currentAttackPoint.damageMode() == AttackPoint.DamageMode.AREA_OF_EFFECT){
                 switch (currentAttackType){
                     case PUNCH, POUND -> COTWUtil.playVanillaExplosionSound(this, SoundInit.IGNEO_TALUS_BREAK_ROCKS.get(), 4.0F);
-                    case HEADBUTT, STUN -> COTWUtil.playVanillaExplosionSound(this, SoundEvents.GENERIC_EXPLODE, 4.0F);
+                    case HEADBUTT, STUN -> COTWUtil.playVanillaExplosionSound(this, SoundEvents.GENERIC_EXPLODE.value(), 4.0F);
                 }
 
             }
@@ -82,7 +82,7 @@ public class IgneoTalus extends StoneTalus {
     }
 
     @Override
-    protected void setSpawnVariant(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, SpawnGroupData pSpawnData, CompoundTag pDataTag) {
+    protected void setSpawnVariant(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, SpawnGroupData pSpawnData) {
 
     }
 

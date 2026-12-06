@@ -25,6 +25,6 @@ public class StoneTalusGlowingLayer<T extends StoneTalus> extends AutoGlowingGeo
     }
 
     public ResourceLocation buildFormattedTexturePath(ResourceLocation basePath) {
-        return new ResourceLocation(basePath.getNamespace(), "textures/entity/" + basePath.getPath() + ".png");
+        return ResourceLocation.fromNamespaceAndPath(basePath.getNamespace(), "textures/entity/" + basePath.getPath() + ".png");
     }
 }

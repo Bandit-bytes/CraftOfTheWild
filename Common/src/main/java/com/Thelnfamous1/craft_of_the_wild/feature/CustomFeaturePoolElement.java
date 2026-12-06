@@ -1,5 +1,6 @@
 package com.Thelnfamous1.craft_of_the_wild.feature;
 
+import com.mojang.serialization.MapCodec;
 import com.Thelnfamous1.craft_of_the_wild.init.StructurePoolElementTypeInit;
 import com.Thelnfamous1.craft_of_the_wild.mixin.FeaturePoolElementAccessor;
 import com.google.common.collect.Lists;
@@ -23,7 +24,7 @@ import java.util.List;
 
 public class CustomFeaturePoolElement extends FeaturePoolElement {
 
-    public static final Codec<CustomFeaturePoolElement> CODEC = RecordCodecBuilder.create((instance) -> {
+    public static final MapCodec<CustomFeaturePoolElement> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
         return instance.group(PlacedFeature.CODEC.fieldOf("feature").forGetter(($$0x) -> {
             return ((FeaturePoolElementAccessor)$$0x).craft_of_the_wild$getFeature();
         }), projectionCodec()).apply(instance, CustomFeaturePoolElement::new);

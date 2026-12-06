@@ -51,12 +51,12 @@ public abstract class HorseMixin extends AbstractHorseMixin implements Chestable
 
     @Inject(method = "addAdditionalSaveData", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/animal/horse/AbstractHorse;addAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", shift = At.Shift.AFTER))
     private void post_addAdditionalSaveData(CompoundTag $$0, CallbackInfo ci){
-        this.craft_of_the_wild$writeChestableData($$0, this.inventory);
+        this.craft_of_the_wild$writeChestableData($$0, this.inventory, this.registryAccess());
     }
 
     @Inject(method = "readAdditionalSaveData", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/animal/horse/AbstractHorse;readAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", shift = At.Shift.AFTER))
     private void post_readAdditionalSaveData(CompoundTag $$0, CallbackInfo ci){
-        this.craft_of_the_wild$readChestableData($$0, this);
+        this.craft_of_the_wild$readChestableData($$0, this, this.registryAccess());
     }
 
     @Override
@@ -69,9 +69,10 @@ public abstract class HorseMixin extends AbstractHorseMixin implements Chestable
         return this.inventory;
     }
 
-    @Override
-    protected int craft_of_the_wild$modifyInventorySize(int inventorySize) {
-        return this.craft_of_the_wild$hasChest() ? this.craft_of_the_wild$getChestedInventorySize() : inventorySize;
+    // Overrides AbstractHorse#getInventoryColumns, which is 0 for horses. The horse menu and screen size the chest from it,
+    // and so does AbstractHorse#getInventorySize.
+    public int getInventoryColumns() {
+        return this.craft_of_the_wild$hasChest() ? this.craft_of_the_wild$getInventoryColumns() : 0;
     }
 
     @Override
@@ -79,46 +80,45 @@ public abstract class HorseMixin extends AbstractHorseMixin implements Chestable
         return isVanillaSaddle || TravelersSaddleItem.is(saddle);
     }
 
-    @Inject(method = "updateContainerEquipment", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/animal/horse/Horse;setArmorEquipment(Lnet/minecraft/world/item/ItemStack;)V", shift = At.Shift.AFTER))
-    private void inject_setArmorEquipment_updateArmorEquipment(CallbackInfo ci){
+    @Override
+    protected void craft_of_the_wild$onSaddleSynced() {
         this.craft_of_the_wild$setSaddleArmor(this.inventory.getItem(0));
+        this.craft_of_the_wild$updateChest();
     }
 
     @Unique
     private void craft_of_the_wild$setSaddleArmor(ItemStack saddleStack) {
         if (!this.level().isClientSide) {
-            this.getAttribute(Attributes.ARMOR).removeModifier(SaddleArmor.SADDLE_ARMOR_MODIFIER_UUID);
+            this.getAttribute(Attributes.ARMOR).removeModifier(SaddleArmor.SADDLE_ARMOR_MODIFIER_ID);
             if (saddleStack.getItem() instanceof SaddleArmor saddleArmor) {
                 int protection = saddleArmor.getProtection();
                 if (protection != 0) {
-                    this.getAttribute(Attributes.ARMOR).addTransientModifier(new AttributeModifier(SaddleArmor.SADDLE_ARMOR_MODIFIER_UUID, "Saddle armor bonus", protection, AttributeModifier.Operation.ADDITION));
+                    this.getAttribute(Attributes.ARMOR).addTransientModifier(new AttributeModifier(SaddleArmor.SADDLE_ARMOR_MODIFIER_ID, protection, AttributeModifier.Operation.ADD_VALUE));
                 }
             }
         }
 
     }
 
-    @Inject(method = "updateContainerEquipment", at = @At(value = "TAIL"))
-    private void post_containerChanged(CallbackInfo ci){
-        if(!this.level().isClientSide){
-            boolean hadChest = this.craft_of_the_wild$hasChest();
-            boolean hasChestNow = craft_of_the_wild$isChestSaddle(this.craft_of_the_wild$getSaddle());
+    @Unique
+    private void craft_of_the_wild$updateChest(){
+        boolean hadChest = this.craft_of_the_wild$hasChest();
+        boolean hasChestNow = craft_of_the_wild$isChestSaddle(this.craft_of_the_wild$getSaddle());
 
-            if (hadChest != hasChestNow) {
-                this.craft_of_the_wild$setChest(hasChestNow);
-                if (!hasChestNow) {
-                    for (int i = ChestableHorse.DEFAULT_UNCHESTED_HORSE_INVENTORY_SIZE; i < this.inventory.getContainerSize(); ++i) {
-                        ItemStack stack = this.inventory.getItem(i);
-                        if (!stack.isEmpty()) {
-                            this.spawnAtLocation(stack.copy());
-                            this.inventory.setItem(i, ItemStack.EMPTY);
-                        }
+        if (hadChest != hasChestNow) {
+            this.craft_of_the_wild$setChest(hasChestNow);
+            if (!hasChestNow) {
+                for (int i = ChestableHorse.DEFAULT_UNCHESTED_HORSE_INVENTORY_SIZE; i < this.inventory.getContainerSize(); ++i) {
+                    ItemStack stack = this.inventory.getItem(i);
+                    if (!stack.isEmpty()) {
+                        this.spawnAtLocation(stack.copy());
+                        this.inventory.setItem(i, ItemStack.EMPTY);
                     }
                 }
-                // Fixes CME when the HorseInventoryMenu is open and picking up/placing the chest saddle
-                // This will also cause the horse inventory GUI to close as the horse's inventory is now no longer the same object
-                this.level().getServer().tell(new TickTask(this.level().getServer().getTickCount(), this::createInventory));
             }
+            // Fixes CME when the HorseInventoryMenu is open and picking up/placing the chest saddle
+            // This will also cause the horse inventory GUI to close as the horse's inventory is now no longer the same object
+            this.level().getServer().tell(new TickTask(this.level().getServer().getTickCount(), this::createInventory));
         }
     }
 }

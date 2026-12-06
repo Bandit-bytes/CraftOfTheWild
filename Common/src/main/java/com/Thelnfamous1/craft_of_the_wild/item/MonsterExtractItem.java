@@ -1,5 +1,6 @@
 package com.Thelnfamous1.craft_of_the_wild.item;
 
+import net.minecraft.core.Holder;
 import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -40,14 +41,14 @@ public class MonsterExtractItem extends Item {
         }
 
         if (!$$1.isClientSide) {
-            ArrayList<MobEffect> harmfulPotionEffects = BuiltInRegistries.MOB_EFFECT.stream().filter(mobEffect -> mobEffect.getCategory() == MobEffectCategory.HARMFUL).collect(Collectors.toCollection(ArrayList::new));
+            ArrayList<Holder<MobEffect>> harmfulPotionEffects = BuiltInRegistries.MOB_EFFECT.holders().filter(mobEffect -> mobEffect.value().getCategory() == MobEffectCategory.HARMFUL).collect(Collectors.toCollection(ArrayList::new));
             Util.getRandomSafe(harmfulPotionEffects, $$2.getRandom()).ifPresent(effect -> $$2.addEffect(new MobEffectInstance(effect, EFFECT_DURATION)));
         }
         return $$0;
     }
 
     @Override
-    public int getUseDuration(ItemStack $$0) {
+    public int getUseDuration(ItemStack $$0, LivingEntity entity) {
         return DRINK_DURATION;
     }
 

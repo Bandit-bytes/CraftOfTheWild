@@ -2,7 +2,12 @@ package com.Thelnfamous1.craft_of_the_wild.platform.services;
 
 import com.Thelnfamous1.craft_of_the_wild.entity.COTWMultipartEntity;
 import com.Thelnfamous1.craft_of_the_wild.entity.PartEntityController;
+import com.Thelnfamous1.craft_of_the_wild.network.CircleParticlesPayload;
+import com.Thelnfamous1.craft_of_the_wild.network.SyncDisguiseEffectCooldownsPayload;
+import com.Thelnfamous1.craft_of_the_wild.network.SyncSaddlePayload;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.DifficultyInstance;
@@ -55,17 +60,33 @@ public interface IPlatformHelper {
 
     boolean canEntityGrief(Level level, Entity entity);
 
-    <T extends ParticleOptions> void sendCircleParticlesPacket(T particle, double x, double y, double z, double xZRadius, int count);
+    void sendToAllPlayers(CustomPacketPayload payload);
 
-    void onFinalizeSpawn(Mob mob, ServerLevelAccessor level, DifficultyInstance currentDifficultyAt, MobSpawnType spawnType, SpawnGroupData spawnGroupData, CompoundTag saveData);
+    void sendToPlayer(ServerPlayer player, CustomPacketPayload payload);
 
-    void sendSmashAttackParticlePacket(AABB attackBox, int power);
+    /** Sends to every player tracking the entity, and to the entity itself if it is a player and includeSelf is set. */
+    void sendToPlayersTrackingEntity(Entity entity, CustomPacketPayload payload, boolean includeSelf);
 
-    void sendSyncDisguiseEffectPacket(Entity entityId, Map<MobEffect, Integer> disguiseEffectCooldowns);
+    default <T extends ParticleOptions> void sendCircleParticlesPacket(T particle, double x, double y, double z, double xZRadius, int count) {
+        this.sendToAllPlayers(new CircleParticlesPayload(particle, x, y, z, xZRadius, count));
+    }
+
+    void onFinalizeSpawn(Mob mob, ServerLevelAccessor level, DifficultyInstance currentDifficultyAt, MobSpawnType spawnType, SpawnGroupData spawnGroupData);
+
+    default void sendSyncDisguiseEffectPacket(Entity entity, Map<Holder<MobEffect>, Integer> disguiseEffectCooldowns) {
+        this.sendToPlayersTrackingEntity(entity, new SyncDisguiseEffectCooldownsPayload(entity.getId(), disguiseEffectCooldowns), true);
+    }
 
     boolean hasCharmEquipped(LivingEntity entity, Item item, String charmSlotId);
 
-    void sendSyncSaddlePacket(@Nullable ServerPlayer player, Entity entity, ItemStack saddle);
+    default void sendSyncSaddlePacket(@Nullable ServerPlayer player, Entity entity, ItemStack saddle) {
+        SyncSaddlePayload payload = new SyncSaddlePayload(entity.getId(), saddle);
+        if (player != null) {
+            this.sendToPlayer(player, payload);
+        } else {
+            this.sendToPlayersTrackingEntity(entity, payload, false);
+        }
+    }
 
     default void sendSyncSaddlePacket(Entity entity, ItemStack saddle){
         this.sendSyncSaddlePacket(null, entity, saddle);

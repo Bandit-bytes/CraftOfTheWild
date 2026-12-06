@@ -18,7 +18,7 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.BootstapContext;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.Pools;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.ResourceKey;
@@ -117,7 +117,7 @@ public class WorldGenInit {
     public static final ResourceKey<StructureTemplatePool> IGNEO_TALUS_BOUDLER_STP = ResourceKey.create(Registries.TEMPLATE_POOL, COTWCommon.getResourceLocation("igneo_talus_boulder"));
 
 
-    public static void placedFeatures(BootstapContext<PlacedFeature> context) {
+    public static void placedFeatures(BootstrapContext<PlacedFeature> context) {
         HolderGetter<ConfiguredFeature<?, ?>> cfLookup = context.lookup(Registries.CONFIGURED_FEATURE);
         stoneTalus(context, cfLookup.get(WorldGenInit.STONE_TALUS_CF).get());
         context.register(VILLAGER_PF, new PlacedFeature(cfLookup.get(VILLAGER_CF).get(), List.of()));
@@ -128,7 +128,7 @@ public class WorldGenInit {
         context.register(KILTON_PF, new PlacedFeature(cfLookup.get(KILTON_CF).get(), List.of()));
     }
 
-    private static void stoneTalus(BootstapContext<PlacedFeature> context, Holder.Reference<ConfiguredFeature<?, ?>> holder) {
+    private static void stoneTalus(BootstrapContext<PlacedFeature> context, Holder.Reference<ConfiguredFeature<?, ?>> holder) {
         context.register(WorldGenInit.STONE_TALUS_PF, new PlacedFeature(holder,
                         List.of(
                                 RarityFilter.onAverageOnceEvery(200),
@@ -141,7 +141,7 @@ public class WorldGenInit {
         );
     }
 
-    public static void configuredFeature(BootstapContext<ConfiguredFeature<?, ?>> context) {
+    public static void configuredFeature(BootstrapContext<ConfiguredFeature<?, ?>> context) {
         spawnEntity(context, WorldGenInit.STONE_TALUS_CF, EntityInit.STONE_TALUS.get());
         spawnEntity(context, WorldGenInit.VILLAGER_CF, EntityType.VILLAGER);
         spawnEntity(context, WorldGenInit.BEEDLE_CF, EntityInit.BEEDLE.get());
@@ -151,7 +151,7 @@ public class WorldGenInit {
         spawnEntity(context, WorldGenInit.KILTON_CF, EntityInit.KILTON.get());
     }
 
-    private static void spawnEntity(BootstapContext<ConfiguredFeature<?, ?>> context, ResourceKey<ConfiguredFeature<?, ?>> key, EntityType<?> entityType) {
+    private static void spawnEntity(BootstrapContext<ConfiguredFeature<?, ?>> context, ResourceKey<ConfiguredFeature<?, ?>> key, EntityType<?> entityType) {
         context.register(key, new ConfiguredFeature<>(
                 SPAWN_ENTITY.get(),
                 new SpawnEntityFeature.EntityConfig(entityType, Optional.empty())
@@ -159,7 +159,7 @@ public class WorldGenInit {
         );
     }
 
-    public static void structures(BootstapContext<Structure> context){
+    public static void structures(BootstrapContext<Structure> context){
         HolderGetter<Biome> biomeLookup = context.lookup(Registries.BIOME);
         HolderGetter<StructureTemplatePool> templatePoolLookup = context.lookup(Registries.TEMPLATE_POOL);
         /*
@@ -243,7 +243,7 @@ public class WorldGenInit {
         return structure(pBiomes, Map.of(), GenerationStep.Decoration.SURFACE_STRUCTURES, pTerrainAdaptation);
     }
 
-    public static void structureSets(BootstapContext<StructureSet> context){
+    public static void structureSets(BootstrapContext<StructureSet> context){
         HolderGetter<Structure> structureLookup = context.lookup(Registries.STRUCTURE);
         // Keeps Stables and Fang and Bone from generating in or right next to villages
         StructurePlacement.ExclusionZone awayFromVillages = new StructurePlacement.ExclusionZone(
@@ -278,7 +278,7 @@ public class WorldGenInit {
                                 48, 16, RandomSpreadType.LINEAR)));
     }
 
-    public static void templatePools(BootstapContext<StructureTemplatePool> context){
+    public static void templatePools(BootstrapContext<StructureTemplatePool> context){
         HolderGetter<StructureTemplatePool> templatePoolLookup = context.lookup(Registries.TEMPLATE_POOL);
         HolderGetter<PlacedFeature> pfLookup = context.lookup(Registries.PLACED_FEATURE);
         Holder<StructureTemplatePool> emptyPool = templatePoolLookup.getOrThrow(Pools.EMPTY);

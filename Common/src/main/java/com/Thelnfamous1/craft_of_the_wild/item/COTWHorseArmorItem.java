@@ -1,12 +1,16 @@
 package com.Thelnfamous1.craft_of_the_wild.item;
 
+import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.HorseArmorItem;
+import net.minecraft.world.item.AnimalArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
 
-public class COTWHorseArmorItem extends HorseArmorItem {
+/** Horse armor with its own texture path, instead of vanilla's textures/entity/horse/armor/horse_armor_<material>.png. */
+public class COTWHorseArmorItem extends AnimalArmorItem {
     private final ResourceLocation texture;
-    public COTWHorseArmorItem(int $$0, ResourceLocation texture, Properties $$2) {
-        super($$0, "", $$2);
+
+    public COTWHorseArmorItem(Holder<ArmorMaterial> material, ResourceLocation texture, Properties properties) {
+        super(material, BodyType.EQUESTRIAN, false, properties);
         this.texture = texture;
     }
 

@@ -2,26 +2,25 @@ package com.Thelnfamous1.craft_of_the_wild.recipe;
 
 import com.Thelnfamous1.craft_of_the_wild.init.RecipeSerializerInit;
 import com.Thelnfamous1.craft_of_the_wild.item.AlternateArmor;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
 public class AlternateArmorRecipe extends CustomRecipe {
-   public AlternateArmorRecipe(ResourceLocation pId, CraftingBookCategory pCategory) {
-      super(pId, pCategory);
+   public AlternateArmorRecipe(CraftingBookCategory pCategory) {
+      super(pCategory);
    }
 
    @Override
-   public boolean matches(CraftingContainer pInv, Level pLevel) {
+   public boolean matches(CraftingInput pInv, Level pLevel) {
       ItemStack itemstack = ItemStack.EMPTY;
 
-      for(int i = 0; i < pInv.getContainerSize(); ++i) {
+      for(int i = 0; i < pInv.size(); ++i) {
          ItemStack stackInSlot = pInv.getItem(i);
          if (!stackInSlot.isEmpty()) {
             if (stackInSlot.getItem() instanceof AlternateArmor) {
@@ -40,10 +39,10 @@ public class AlternateArmorRecipe extends CustomRecipe {
    }
 
    @Override
-   public ItemStack assemble(CraftingContainer pContainer, RegistryAccess pRegistryAccess) {
+   public ItemStack assemble(CraftingInput pContainer, HolderLookup.Provider pRegistries) {
       ItemStack itemstack = ItemStack.EMPTY;
 
-      for(int i = 0; i < pContainer.getContainerSize(); ++i) {
+      for(int i = 0; i < pContainer.size(); ++i) {
          ItemStack stackInSlot = pContainer.getItem(i);
          if (!stackInSlot.isEmpty()) {
             Item item = stackInSlot.getItem();

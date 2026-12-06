@@ -1,5 +1,6 @@
 package com.Thelnfamous1.craft_of_the_wild.client.renderer;
 
+import net.minecraft.util.FastColor;
 import com.Thelnfamous1.craft_of_the_wild.COTWCommon;
 import com.Thelnfamous1.craft_of_the_wild.util.COTWUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -13,17 +14,18 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.DyeableLeatherItem;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.ItemStack;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.core.object.Color;
+import software.bernie.geckolib.util.Color;
 import software.bernie.geckolib.model.DefaultedItemGeoModel;
 import software.bernie.geckolib.renderer.GeoArmorRenderer;
 import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
-import software.bernie.geckolib.util.RenderUtils;
+import software.bernie.geckolib.util.RenderUtil;
 
 import javax.annotation.Nullable;
 
@@ -41,12 +43,12 @@ public class RadiantArmorRenderer<T extends ArmorItem & GeoItem> extends GeoArmo
 
             @Override
             public void render(PoseStack poseStack, T animatable, BakedGeoModel bakedModel, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-                if(animatable instanceof DyeableLeatherItem){
+                if(RadiantArmorRenderer.this.getCurrentStack().has(DataComponents.DYED_COLOR)){
 					RenderType armorRenderType = RenderType.armorCutoutNoCull(this.getTextureResource(animatable));
 
 					getRenderer().reRender(getDefaultBakedModel(animatable), poseStack, bufferSource, animatable, armorRenderType,
 							bufferSource.getBuffer(armorRenderType), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
-							1, 1, 1, 1);
+							0xFFFFFFFF);
 				}
             }
         });
@@ -75,7 +77,7 @@ public class RadiantArmorRenderer<T extends ArmorItem & GeoItem> extends GeoArmo
 
                 getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, emissiveRenderType,
                         bufferSource.getBuffer(emissiveRenderType), partialTick, 15728640, OverlayTexture.NO_OVERLAY,
-                        1, 1, 1, alpha);
+                        FastColor.ARGB32.colorFromFloat(alpha, 1, 1, 1));
             }
 
 		});
@@ -113,7 +115,7 @@ public class RadiantArmorRenderer<T extends ArmorItem & GeoItem> extends GeoArmo
 		if (this.waist != null) {
 			ModelPart waistPart = baseModel.body;
 
-			RenderUtils.matchModelPartRot(waistPart, this.waist);
+			RenderUtil.matchModelPartRot(waistPart, this.waist);
 			this.waist.updatePosition(waistPart.x, -waistPart.y, waistPart.z);
 		}
 	}
@@ -127,8 +129,8 @@ public class RadiantArmorRenderer<T extends ArmorItem & GeoItem> extends GeoArmo
 	@Override
 	public Color getRenderColor(T animatable, float partialTick, int packedLight) {
 		ItemStack stack = this.getCurrentStack();
-		if(animatable instanceof DyeableLeatherItem dyeableLeatherItem && dyeableLeatherItem.hasCustomColor(stack)){
-			int color = dyeableLeatherItem.getColor(stack);
+		if(stack.has(DataComponents.DYED_COLOR)){
+			int color = DyedItemColor.getOrDefault(stack, -1);
 			float r = (float)((color >> 16) & 0xFF) / 255f;
 			float g = (float)((color >> 8) & 0xFF) / 255f;
 			float b = (float)(color & 0xFF) / 255f;

@@ -5,7 +5,7 @@ import com.Thelnfamous1.craft_of_the_wild.entity.talus.arm.StoneTalusArm;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.BootstapContext;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -19,7 +19,7 @@ public class DamageTypeInit {
 
     public static final ResourceKey<DamageType> STONE_TALUS_ARM = ResourceKey.create(Registries.DAMAGE_TYPE, COTWCommon.getResourceLocation("stone_talus_arm"));
 
-    public static void bootstrap(BootstapContext<DamageType> context) {
+    public static void bootstrap(BootstrapContext<DamageType> context) {
         context.register(MOB_AREA_OF_EFFECT_ATTACK, new DamageType("mob", 0.1F));
         context.register(STONE_TALUS_ARM, new DamageType(STONE_TALUS_ARM.location().toLanguageKey(), 0.1F));
     }

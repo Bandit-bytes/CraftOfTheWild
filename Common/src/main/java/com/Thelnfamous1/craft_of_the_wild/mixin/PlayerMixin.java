@@ -41,7 +41,7 @@ public abstract class PlayerMixin extends LivingEntity {
 
     @Inject(method = "killedEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;awardStat(Lnet/minecraft/stats/Stat;)V", shift = At.Shift.AFTER, ordinal = 0))
     private void inject_post_killedEntity(ServerLevel $$0, LivingEntity $$1, CallbackInfoReturnable<Boolean> cir){
-        CriterionInit.PLAYER_KILLED_ENTITY_COUNT.trigger((ServerPlayer)(Object )this, $$1);
+        CriterionInit.PLAYER_KILLED_ENTITY_COUNT.get().trigger((ServerPlayer)(Object )this, $$1);
     }
 
     @WrapOperation(method = "attack", at = @At(value = "FIELD", target = "Lnet/minecraft/sounds/SoundEvents;PLAYER_ATTACK_STRONG:Lnet/minecraft/sounds/SoundEvent;"))

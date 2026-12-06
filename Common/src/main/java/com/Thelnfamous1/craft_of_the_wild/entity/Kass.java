@@ -34,7 +34,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.RecordItem;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.JukeboxSong;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -49,7 +51,7 @@ import net.tslat.smartbrainlib.api.core.sensor.ExtendedSensor;
 import net.tslat.smartbrainlib.api.core.sensor.vanilla.HurtBySensor;
 import net.tslat.smartbrainlib.api.core.sensor.vanilla.NearbyLivingEntitySensor;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimatableManager;
 
 import java.util.List;
 import java.util.Map;
@@ -59,7 +61,7 @@ public class Kass extends COTWMob implements Npc, SmartBrainOwner<Kass>, CustomM
     private static final EntityDataAccessor<Boolean> DATA_PLAYING_MUSIC = SynchedEntityData.defineId(Kass.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ItemStack> DATA_MUSIC_DISC = SynchedEntityData.defineId(Kass.class, EntityDataSerializers.ITEM_STACK);
     public static final String PLAYING_MUSIC_TAG_KEY = "PlayingMusic";
-    private static final Map<RecordItem, CustomMusicData> KASS_MUSIC = Maps.newHashMap();
+    private static final Map<SoundEvent, CustomMusicData> KASS_MUSIC = Maps.newHashMap();
     private final SimpleContainer inventory = new SimpleContainer(1);
     private int ticksSinceLastEvent;
 
@@ -85,10 +87,10 @@ public class Kass extends COTWMob implements Npc, SmartBrainOwner<Kass>, CustomM
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_PLAYING_MUSIC, true);
-        this.entityData.define(DATA_MUSIC_DISC, ItemStack.EMPTY);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_PLAYING_MUSIC, true);
+        builder.define(DATA_MUSIC_DISC, ItemStack.EMPTY);
     }
 
     public boolean isPlayingMusic() {
@@ -102,7 +104,7 @@ public class Kass extends COTWMob implements Npc, SmartBrainOwner<Kass>, CustomM
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        this.writeInventoryToTag(tag);
+        this.writeInventoryToTag(tag, this.registryAccess());
         tag.putBoolean(PLAYING_MUSIC_TAG_KEY, this.isPlayingMusic());
     }
 
@@ -111,7 +113,7 @@ public class Kass extends COTWMob implements Npc, SmartBrainOwner<Kass>, CustomM
         super.readAdditionalSaveData(tag);
         // Doing this here since SBL does not deserialize Brain NBT
         COTWUtil.readBrainFromTag(tag, this);
-        this.readInventoryFromTag(tag);
+        this.readInventoryFromTag(tag, this.registryAccess());
         this.updateContainerEquipment();
         if(tag.contains(PLAYING_MUSIC_TAG_KEY, Tag.TAG_ANY_NUMERIC)){
             this.setPlayingMusic(tag.getBoolean(PLAYING_MUSIC_TAG_KEY));
@@ -120,9 +122,9 @@ public class Kass extends COTWMob implements Npc, SmartBrainOwner<Kass>, CustomM
 
     @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor $$0, DifficultyInstance $$1, MobSpawnType $$2, @Nullable SpawnGroupData $$3, @Nullable CompoundTag $$4) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor $$0, DifficultyInstance $$1, MobSpawnType $$2, @Nullable SpawnGroupData $$3) {
         this.initMemories($$0);
-        return super.finalizeSpawn($$0, $$1, $$2, $$3, $$4);
+        return super.finalizeSpawn($$0, $$1, $$2, $$3);
     }
 
     protected void initMemories(ServerLevelAccessor pLevel) {
@@ -137,7 +139,7 @@ public class Kass extends COTWMob implements Npc, SmartBrainOwner<Kass>, CustomM
 
     @Override
     protected SmartBrainProvider<Kass> brainProvider() {
-        return new SmartBrainProvider<>(this, true, false);
+        return new SmartBrainProvider<>(this);
     }
 
     @Override
@@ -218,7 +220,7 @@ public class Kass extends COTWMob implements Npc, SmartBrainOwner<Kass>, CustomM
 
         ItemStack itemInHand = player.getItemInHand(hand);
         ItemStack storedMusicDisc = this.getInventory().getItem(0);
-        if (storedMusicDisc.isEmpty() && !itemInHand.isEmpty() && itemInHand.is(ItemTags.MUSIC_DISCS)) {
+        if (storedMusicDisc.isEmpty() && !itemInHand.isEmpty() && itemInHand.has(DataComponents.JUKEBOX_PLAYABLE)) {
             ItemStack musicDiscToStore = itemInHand.copyWithCount(1);
             this.getInventory().addItem(musicDiscToStore);
             this.removeInteractionItem(player, itemInHand);
@@ -301,12 +303,11 @@ public class Kass extends COTWMob implements Npc, SmartBrainOwner<Kass>, CustomM
 
     @Override
     public CustomMusicData getCustomMusic() {
-        Item item = this.getMusicDisc().getItem();
-        if(item instanceof RecordItem recordItem){
-            return KASS_MUSIC.computeIfAbsent(recordItem,
-                    k -> CustomMusicData.forRecord(recordItem.getSound(), Vec3.ZERO, true));
-        }
-        return KASS_MUSIC.computeIfAbsent(null, k -> CustomMusicData.forRecord(SoundInit.KASS_THEME.get(), Vec3.ZERO, true));
+        // A held music disc plays its song; otherwise Kass plays his theme
+        SoundEvent music = JukeboxSong.fromStack(this.registryAccess(), this.getMusicDisc())
+                .map(song -> song.value().soundEvent().value())
+                .orElseGet(SoundInit.KASS_THEME);
+        return KASS_MUSIC.computeIfAbsent(music, sound -> CustomMusicData.forRecord(sound, Vec3.ZERO, true));
     }
 
     @Override

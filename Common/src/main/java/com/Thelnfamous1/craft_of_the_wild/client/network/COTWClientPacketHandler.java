@@ -5,6 +5,7 @@ import com.Thelnfamous1.craft_of_the_wild.duck.SaddleEquipper;
 import com.Thelnfamous1.craft_of_the_wild.util.COTWUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -17,7 +18,7 @@ public class COTWClientPacketHandler {
         COTWUtil.spawnSmashAttackParticles(Minecraft.getInstance().level, particle, new Vec3(x, y, z), xZRadius, amount);
     }
 
-    public void handleSyncDisguiseEffectPacket(int entityId, Map<MobEffect, Integer> disguiseEffectCooldowns) {
+    public void handleSyncDisguiseEffectPacket(int entityId, Map<Holder<MobEffect>, Integer> disguiseEffectCooldowns) {
         Entity entity = Minecraft.getInstance().level.getEntity(entityId);
         if(entity instanceof DisguiseEffectUser disguiseEffectUser){
             disguiseEffectUser.craft_of_the_wild$syncDisguiseEffectCooldowns(disguiseEffectCooldowns);

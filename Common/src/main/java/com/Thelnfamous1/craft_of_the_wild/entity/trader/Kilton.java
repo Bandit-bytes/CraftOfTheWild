@@ -1,5 +1,6 @@
 package com.Thelnfamous1.craft_of_the_wild.entity.trader;
 
+import com.Thelnfamous1.craft_of_the_wild.duck.CustomDimensionsEntity;
 import com.Thelnfamous1.craft_of_the_wild.entity.ai.COTWSharedAi;
 import com.Thelnfamous1.craft_of_the_wild.entity.ai.behavior.*;
 import com.Thelnfamous1.craft_of_the_wild.entity.ai.sensor.COTWNearbyPlayersSensor;
@@ -12,6 +13,7 @@ import com.Thelnfamous1.craft_of_the_wild.util.COTWUtil;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
@@ -46,12 +48,12 @@ import net.tslat.smartbrainlib.api.core.sensor.ExtendedSensor;
 import net.tslat.smartbrainlib.api.core.sensor.vanilla.HurtBySensor;
 import net.tslat.smartbrainlib.api.core.sensor.vanilla.NearbyLivingEntitySensor;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimatableManager;
 
 import java.util.List;
 import java.util.Map;
 
-public class Kilton extends COTWTrader implements SmartBrainOwner<Kilton> {
+public class Kilton extends COTWTrader implements SmartBrainOwner<Kilton>, CustomDimensionsEntity {
     public static final int NUMBER_OF_TRADE_SLOTS = 9;
     private static final int DEATH_TIME = COTWUtil.secondsToTicks(1.7857F);
 
@@ -60,7 +62,7 @@ public class Kilton extends COTWTrader implements SmartBrainOwner<Kilton> {
 
     public Kilton(EntityType<? extends Kilton> $$0, Level $$1) {
         super($$0, $$1);
-        this.setMaxUpStep(1.0F); // Kilton can step up 1 block without triggering a jump
+        this.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1.0F); // Kilton can step up 1 block without triggering a jump
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -183,7 +185,7 @@ public class Kilton extends COTWTrader implements SmartBrainOwner<Kilton> {
 
     @Override
     protected SmartBrainProvider<Kilton> brainProvider() {
-        return new SmartBrainProvider<>(this, true, false);
+        return new SmartBrainProvider<>(this);
     }
 
     @Override
@@ -266,12 +268,10 @@ public class Kilton extends COTWTrader implements SmartBrainOwner<Kilton> {
         });
     }
 
+    @Nullable
     @Override
-    public EntityDimensions getDimensions(Pose pose) {
-        if(pose == Pose.DYING){
-            return EntityInit.KILTON_DYING;
-        }
-        return super.getDimensions(pose);
+    public EntityDimensions craft_of_the_wild$getCustomDimensions(Pose pose) {
+        return pose == Pose.DYING ? EntityInit.KILTON_DYING : null;
     }
 
     private static OneRandomBehaviour<Kilton> getMinimalLookBehavior(Kilton kilton) {
@@ -288,9 +288,9 @@ public class Kilton extends COTWTrader implements SmartBrainOwner<Kilton> {
     }
 
     @Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, @Nullable SpawnGroupData pSpawnData, @Nullable CompoundTag pDataTag) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, @Nullable SpawnGroupData pSpawnData) {
         this.initMemories(pLevel);
-        return super.finalizeSpawn(pLevel, pDifficulty, pReason, pSpawnData, pDataTag);
+        return super.finalizeSpawn(pLevel, pDifficulty, pReason, pSpawnData);
     }
 
     protected void initMemories(ServerLevelAccessor pLevel) {
@@ -326,12 +326,7 @@ public class Kilton extends COTWTrader implements SmartBrainOwner<Kilton> {
     }
 
     @Override
-    protected float getStandingEyeHeight(Pose $$0, EntityDimensions $$1) {
-        return super.getStandingEyeHeight($$0, $$1);
-    }
-
-    @Override
-    public boolean canBeLeashed(Player player) {
+    public boolean canBeLeashed() {
         return false;
     }
 

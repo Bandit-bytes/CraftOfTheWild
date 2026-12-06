@@ -18,7 +18,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractHorse.class)
 public abstract class AbstractHorseMixin extends Animal implements SaddleEquipper {
@@ -57,11 +56,17 @@ public abstract class AbstractHorseMixin extends Animal implements SaddleEquippe
         this.craft_of_the_wild$clientSaddle = saddle;
     }
 
-    @Inject(method = "updateContainerEquipment", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/animal/horse/AbstractHorse;setFlag(IZ)V", shift = At.Shift.AFTER, ordinal = 0))
-    protected void post_updateContainerEquipment(CallbackInfo ci){
+    @Inject(method = "syncSaddleToClients", at = @At("TAIL"))
+    private void post_syncSaddleToClients(CallbackInfo ci){
         if(!this.level().isClientSide){
             Services.PLATFORM.sendSyncSaddlePacket(null, this, this.inventory.getItem(0));
+            this.craft_of_the_wild$onSaddleSynced();
         }
+    }
+
+    /** Runs on the server whenever the horse's inventory changes or is created. */
+    @Unique
+    protected void craft_of_the_wild$onSaddleSynced(){
     }
 
     /*
@@ -73,14 +78,4 @@ public abstract class AbstractHorseMixin extends Animal implements SaddleEquippe
         return original.call(instance, pItem);
     }
      */
-
-    @Inject(method = "getInventorySize", at = @At("RETURN"), cancellable = true)
-    private void post_getInventorySize(CallbackInfoReturnable<Integer> cir){
-        cir.setReturnValue(this.craft_of_the_wild$modifyInventorySize(cir.getReturnValue()));
-    }
-
-    @Unique
-    protected int craft_of_the_wild$modifyInventorySize(int inventorySize){
-        return inventorySize;
-    }
 }

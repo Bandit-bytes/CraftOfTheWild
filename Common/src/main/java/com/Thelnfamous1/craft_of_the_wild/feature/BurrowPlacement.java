@@ -1,5 +1,6 @@
 package com.Thelnfamous1.craft_of_the_wild.feature;
 
+import com.mojang.serialization.MapCodec;
 import com.Thelnfamous1.craft_of_the_wild.entity.ai.sensor.NearestBurrowSensor;
 import com.Thelnfamous1.craft_of_the_wild.init.WorldGenInit;
 import com.mojang.serialization.Codec;
@@ -13,7 +14,7 @@ import net.minecraft.world.level.levelgen.placement.PlacementFilter;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 
 public class BurrowPlacement extends PlacementFilter {
-    public static final Codec<BurrowPlacement> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    public static final MapCodec<BurrowPlacement> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                     BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("entity").forGetter(BurrowPlacement::getEntity)).
             apply(instance, BurrowPlacement::new));
 

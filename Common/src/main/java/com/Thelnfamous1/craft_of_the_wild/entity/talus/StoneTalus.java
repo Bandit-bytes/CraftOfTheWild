@@ -1,5 +1,7 @@
 package com.Thelnfamous1.craft_of_the_wild.entity.talus;
 
+import net.minecraft.server.level.ServerEntity;
+import com.Thelnfamous1.craft_of_the_wild.duck.CustomDimensionsEntity;
 import com.Thelnfamous1.craft_of_the_wild.COTWCommon;
 import com.Thelnfamous1.craft_of_the_wild.Constants;
 import com.Thelnfamous1.craft_of_the_wild.entity.*;
@@ -19,6 +21,7 @@ import com.Thelnfamous1.craft_of_the_wild.util.COTWTags;
 import com.Thelnfamous1.craft_of_the_wild.util.COTWUtil;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -82,8 +85,8 @@ import net.tslat.smartbrainlib.api.core.sensor.vanilla.HurtBySensor;
 import net.tslat.smartbrainlib.api.core.sensor.vanilla.NearbyLivingEntitySensor;
 import net.tslat.smartbrainlib.util.BrainUtils;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationState;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -91,7 +94,7 @@ import java.util.Map;
 import java.util.OptionalInt;
 import java.util.function.Predicate;
 
-public class StoneTalus extends COTWMonster<StoneTalusAttackType> implements CustomMusicPlayer, SmartBrainOwner<StoneTalus>, COTWMultipartEntity, StoneTalusBase, RangedAttackMob, StoneTalusLike {
+public class StoneTalus extends COTWMonster<StoneTalusAttackType> implements CustomMusicPlayer, SmartBrainOwner<StoneTalus>, COTWMultipartEntity, StoneTalusBase, RangedAttackMob, StoneTalusLike, CustomDimensionsEntity {
     public static final float LOGICAL_SCALE = 7F/3F; // desired target is 7
     public static final float VISUAL_SCALE = 7F/6F; // desired target is 7
     public static final float FACEPLANT_ROTATION = 85.0F;
@@ -115,7 +118,7 @@ public class StoneTalus extends COTWMonster<StoneTalusAttackType> implements Cus
 
     public StoneTalus(EntityType<? extends StoneTalus> type, Level level) {
         super(type, level);
-        this.setMaxUpStep(2.0F); // Talus can step up 2 blocks without triggering a jump
+        this.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(2.0F); // Talus can step up 2 blocks without triggering a jump
         this.xpReward = 60;
         this.partEntityController = Services.PLATFORM.makePartEntityController(this,
                 StoneTalus::tickParts,
@@ -143,7 +146,7 @@ public class StoneTalus extends COTWMonster<StoneTalusAttackType> implements Cus
                 .add(Attributes.ARMOR, 6.0D)
                 .add(Attributes.ATTACK_DAMAGE, 16.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D)
-                .add(AttributeInit.PROJECTILE_RESISTANCE.get(), 0.7D)
+                .add(AttributeInit.PROJECTILE_RESISTANCE.asHolder(), 0.7D)
                 .add(Attributes.MOVEMENT_SPEED, 0.25D);
     }
 
@@ -160,7 +163,7 @@ public class StoneTalus extends COTWMonster<StoneTalusAttackType> implements Cus
 
     private static EntityDimensions resizeParts(Entity part, StoneTalus talus,  EntityDimensions defaultSize){
         if(talus.isFaceplanted()){
-            return EntityDimensions.scalable(defaultSize.height, defaultSize.width).scale(talus.getScale()); // since it becomes horizontal, switch bounding box dimensions
+            return EntityDimensions.scalable(defaultSize.height(), defaultSize.width()).scale(talus.getScale()); // since it becomes horizontal, switch bounding box dimensions
         } else{
             return defaultSize.scale(talus.getScale());
         }
@@ -203,8 +206,8 @@ public class StoneTalus extends COTWMonster<StoneTalusAttackType> implements Cus
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this, this.hasPose(Pose.SLEEPING) ? 1 : 0);
+    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
+        return new ClientboundAddEntityPacket(this, serverEntity, this.hasPose(Pose.SLEEPING) ? 1 : 0);
     }
 
     @Override
@@ -255,38 +258,39 @@ public class StoneTalus extends COTWMonster<StoneTalusAttackType> implements Cus
     }
 
     @Override
-    public boolean ignoreExplosion() {
+    public boolean ignoreExplosion(Explosion explosion) {
         return this.isInsideGround();
     }
 
     @Override
     @Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, @Nullable SpawnGroupData pSpawnData, @Nullable CompoundTag pDataTag) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, @Nullable SpawnGroupData pSpawnData) {
         resetDigCooldown(this);
         if (pReason == MobSpawnType.STRUCTURE) {
             this.setPose(Pose.SLEEPING);
             BrainUtils.setMemory(this, MemoryModuleInit.IS_SLEEPING.get(), true);
         }
 
-        setSpawnVariant(pLevel, pDifficulty, pReason, pSpawnData, pDataTag);
+        setSpawnVariant(pLevel, pDifficulty, pReason, pSpawnData);
         COTWCommon.debug(Constants.DEBUG_STONE_TALUS, "Spawned {} at {}", this, this.blockPosition());
 
-        return super.finalizeSpawn(pLevel, pDifficulty, pReason, pSpawnData, pDataTag);
+        return super.finalizeSpawn(pLevel, pDifficulty, pReason, pSpawnData);
     }
 
-    protected void setSpawnVariant(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, SpawnGroupData pSpawnData, CompoundTag pDataTag) {
+    protected void setSpawnVariant(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, SpawnGroupData pSpawnData) {
         this.setVariant(Util.getRandom(Variant.values(), pLevel.getRandom()));
     }
 
+    @Nullable
     @Override
-    public EntityDimensions getDimensions(Pose pPose) {
-        EntityDimensions baseDimensions = super.getDimensions(Pose.STANDING);
+    public EntityDimensions craft_of_the_wild$getCustomDimensions(Pose pPose) {
+        EntityDimensions baseDimensions = this.getDefaultDimensions(Pose.STANDING).scale(this.getScale());
         if(this.isInsideGround()){
-            return EntityDimensions.fixed(baseDimensions.width, 1.125F * LOGICAL_SCALE * this.getScale());
+            return EntityDimensions.fixed(baseDimensions.width(), 1.125F * LOGICAL_SCALE * this.getScale());
         } else if(this.isFaceplanted()){
-            return EntityDimensions.fixed(baseDimensions.height, 2.0625F * LOGICAL_SCALE * this.getScale()); // since it becomes horizontal, invert bounding box dimensions
+            return EntityDimensions.fixed(baseDimensions.height(), 2.0625F * LOGICAL_SCALE * this.getScale()); // since it becomes horizontal, invert bounding box dimensions
         } else{
-            return super.getDimensions(pPose);
+            return null;
         }
     }
 
@@ -296,12 +300,12 @@ public class StoneTalus extends COTWMonster<StoneTalusAttackType> implements Cus
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_ATTACK_TYPE_ID, OptionalInt.empty());
-        this.entityData.define(DATA_LAST_POSE_CHANGE_TICK, 0);
-        this.entityData.define(DATA_VARIANT_ID, Variant.NORMAL.getId());
-        this.entityData.define(DATA_FACEPLANTED, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_ATTACK_TYPE_ID, OptionalInt.empty());
+        builder.define(DATA_LAST_POSE_CHANGE_TICK, 0);
+        builder.define(DATA_VARIANT_ID, Variant.NORMAL.getId());
+        builder.define(DATA_FACEPLANTED, false);
     }
 
     @Override
@@ -501,7 +505,7 @@ public class StoneTalus extends COTWMonster<StoneTalusAttackType> implements Cus
             if(currentAttackPoint.damageMode() == AttackPoint.DamageMode.AREA_OF_EFFECT){
                 switch (currentAttackType){
                     case PUNCH, POUND -> COTWUtil.playVanillaExplosionSound(this, SoundInit.STONE_TALUS_BREAK_ROCKS.get(), 4.0F);
-                    case HEADBUTT, STUN -> COTWUtil.playVanillaExplosionSound(this, SoundEvents.GENERIC_EXPLODE, 4.0F);
+                    case HEADBUTT, STUN -> COTWUtil.playVanillaExplosionSound(this, SoundEvents.GENERIC_EXPLODE.value(), 4.0F);
                 }
 
             }
@@ -795,7 +799,7 @@ public class StoneTalus extends COTWMonster<StoneTalusAttackType> implements Cus
 
     protected boolean reallyHurt(DamageSource pSource, float pAmount) {
         if(pSource.is(DamageTypeTags.IS_PROJECTILE)){
-            pAmount -= pAmount * this.getAttributeValue(AttributeInit.PROJECTILE_RESISTANCE.get());
+            pAmount -= pAmount * this.getAttributeValue(AttributeInit.PROJECTILE_RESISTANCE.asHolder());
         }
         if(pSource.getDirectEntity() instanceof LivingEntity living && living.getMainHandItem().is(ItemTags.PICKAXES)){
             COTWCommon.debug(Constants.DEBUG_STONE_TALUS, "Hit {} with pickaxe damage from {}, {}", this, pSource.getDirectEntity(), pAmount);
@@ -841,7 +845,7 @@ public class StoneTalus extends COTWMonster<StoneTalusAttackType> implements Cus
 
     @Override
     protected Brain.Provider<?> brainProvider() {
-        return new SmartBrainProvider<>(this, true, false);
+        return new SmartBrainProvider<>(this);
     }
 
     @Override

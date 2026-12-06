@@ -16,7 +16,7 @@ public class VillagerHostilesSensorMixin {
 
     @WrapOperation(method = "isClose", at = @At(value = "INVOKE", target = "Lcom/google/common/collect/ImmutableMap;get(Ljava/lang/Object;)Ljava/lang/Object;", remap = false))
     private Object wrap_getAcceptableDistanceFromHostile_isClose(ImmutableMap<EntityType<?>, Float> instance, Object entityType, Operation<Object> original, LivingEntity villager, LivingEntity target){
-        if(target instanceof Horse horse && horse.getArmor().is(ItemInit.MONSTER_HORSE_ARMOR.get())){
+        if(target instanceof Horse horse && horse.getBodyArmorItem().is(ItemInit.MONSTER_HORSE_ARMOR.get())){
             return Float.valueOf(8.0F);
         } else{
             return original.call(instance, entityType);
@@ -25,7 +25,7 @@ public class VillagerHostilesSensorMixin {
 
     @WrapOperation(method = "isHostile", at = @At(value = "INVOKE", target = "Lcom/google/common/collect/ImmutableMap;containsKey(Ljava/lang/Object;)Z", remap = false))
     private boolean wrap_getAcceptableDistanceFromHostile_isClose(ImmutableMap<EntityType<?>, Float> instance, Object entityType, Operation<Boolean> original, LivingEntity target){
-        if(target instanceof Horse horse && horse.getArmor().is(ItemInit.MONSTER_HORSE_ARMOR.get())){
+        if(target instanceof Horse horse && horse.getBodyArmorItem().is(ItemInit.MONSTER_HORSE_ARMOR.get())){
             return true;
         } else{
             return original.call(instance, entityType);

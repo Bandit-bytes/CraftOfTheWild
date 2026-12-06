@@ -21,13 +21,13 @@ public class BlockInit {
     public static final RegistrationProvider<Block> BLOCKS = RegistrationProvider.get(Registries.BLOCK, Constants.MODID);
     public static final RegistrationProvider<BlockEntityType<?>> BLOCK_ENTITIES = RegistrationProvider.get(Registries.BLOCK_ENTITY_TYPE, Constants.MODID);
 
-    public static final RegistryObject<Block> STONE_TALUS_BOULDER = BLOCKS.register("stone_talus_boulder", () -> new StoneTalusBoulderBlock(BlockBehaviour.Properties.copy(Blocks.STONE), WorldGenInit.STONE_TALUS_BOULDER_STRUCTURE, COTWTags.STONE_TALUS_BOULDER_COMPONENT, COTWTags.STONE_TALUS_BOULDER_SPAWNS));
-    public static final RegistryObject<Block> FROST_TALUS_BOULDER = BLOCKS.register("frost_talus_boulder", () -> new StoneTalusBoulderBlock(BlockBehaviour.Properties.copy(Blocks.BLUE_ICE), WorldGenInit.FROST_TALUS_BOULDER_STRUCTURE, COTWTags.FROST_TALUS_BOULDER_COMPONENT, COTWTags.FROST_TALUS_BOULDER_SPAWNS));
-    public static final RegistryObject<Block> IGNEO_TALUS_BOULDER = BLOCKS.register("igneo_talus_boulder", () -> new StoneTalusBoulderBlock(BlockBehaviour.Properties.copy(Blocks.MAGMA_BLOCK), WorldGenInit.IGNEO_TALUS_BOULDER_STRUCTURE, COTWTags.IGNEO_TALUS_BOULDER_COMPONENT, COTWTags.IGNEO_TALUS_BOULDER_SPAWNS));
+    public static final RegistryObject<Block> STONE_TALUS_BOULDER = BLOCKS.register("stone_talus_boulder", () -> new StoneTalusBoulderBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE), WorldGenInit.STONE_TALUS_BOULDER_STRUCTURE, COTWTags.STONE_TALUS_BOULDER_COMPONENT, COTWTags.STONE_TALUS_BOULDER_SPAWNS));
+    public static final RegistryObject<Block> FROST_TALUS_BOULDER = BLOCKS.register("frost_talus_boulder", () -> new StoneTalusBoulderBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BLUE_ICE), WorldGenInit.FROST_TALUS_BOULDER_STRUCTURE, COTWTags.FROST_TALUS_BOULDER_COMPONENT, COTWTags.FROST_TALUS_BOULDER_SPAWNS));
+    public static final RegistryObject<Block> IGNEO_TALUS_BOULDER = BLOCKS.register("igneo_talus_boulder", () -> new StoneTalusBoulderBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.MAGMA_BLOCK), WorldGenInit.IGNEO_TALUS_BOULDER_STRUCTURE, COTWTags.IGNEO_TALUS_BOULDER_COMPONENT, COTWTags.IGNEO_TALUS_BOULDER_SPAWNS));
 
-    public static final RegistryObject<Block> STONE_PEBBLIT_BOULDER = BLOCKS.register("stone_pebblit_boulder", () -> new StoneTalusPebblitBlock(BlockBehaviour.Properties.copy(Blocks.STONE), COTWTags.STONE_PEBBLIT_BOULDER_SPAWNS));
-    public static final RegistryObject<Block> FROST_PEBBLIT_BOULDER = BLOCKS.register("frost_pebblit_boulder", () -> new StoneTalusPebblitBlock(BlockBehaviour.Properties.copy(Blocks.BLUE_ICE), COTWTags.FROST_PEBBLIT_BOULDER_SPAWNS));
-    public static final RegistryObject<Block> IGNEO_PEBBLIT_BOULDER = BLOCKS.register("igneo_pebblit_boulder", () -> new StoneTalusPebblitBlock(BlockBehaviour.Properties.copy(Blocks.MAGMA_BLOCK), COTWTags.IGNEO_PEBBLIT_BOULDER_SPAWNS));
+    public static final RegistryObject<Block> STONE_PEBBLIT_BOULDER = BLOCKS.register("stone_pebblit_boulder", () -> new StoneTalusPebblitBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE), COTWTags.STONE_PEBBLIT_BOULDER_SPAWNS));
+    public static final RegistryObject<Block> FROST_PEBBLIT_BOULDER = BLOCKS.register("frost_pebblit_boulder", () -> new StoneTalusPebblitBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BLUE_ICE), COTWTags.FROST_PEBBLIT_BOULDER_SPAWNS));
+    public static final RegistryObject<Block> IGNEO_PEBBLIT_BOULDER = BLOCKS.register("igneo_pebblit_boulder", () -> new StoneTalusPebblitBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.MAGMA_BLOCK), COTWTags.IGNEO_PEBBLIT_BOULDER_SPAWNS));
 
     public static final RegistryObject<Block> MONSTER_CAKE = BLOCKS.register("monster_cake", () -> new MonsterCakeBlock(BlockBehaviour.Properties.of().forceSolidOn().strength(0.5F).sound(SoundType.WOOL).pushReaction(PushReaction.DESTROY)));
 

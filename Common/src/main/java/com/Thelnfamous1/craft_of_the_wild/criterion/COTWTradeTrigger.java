@@ -2,31 +2,27 @@ package com.Thelnfamous1.craft_of_the_wild.criterion;
 
 import com.Thelnfamous1.craft_of_the_wild.entity.COTWVillager;
 import com.Thelnfamous1.craft_of_the_wild.init.CriterionInit;
-import com.google.gson.JsonObject;
-import net.minecraft.advancements.critereon.*;
-import net.minecraft.resources.ResourceLocation;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.critereon.ContextAwarePredicate;
+import net.minecraft.advancements.critereon.CriterionValidator;
+import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 
+import java.util.Optional;
+
+/** Like vanilla's villager_trade trigger, for the mod's traders. */
 public class COTWTradeTrigger extends SimpleCriterionTrigger<COTWTradeTrigger.TriggerInstance> {
-   final ResourceLocation id;
-
-   public COTWTradeTrigger(ResourceLocation pId) {
-      this.id = pId;
-   }
 
    @Override
-   public ResourceLocation getId() {
-      return this.id;
-   }
-
-   @Override
-   public COTWTradeTrigger.TriggerInstance createInstance(JsonObject pJson, ContextAwarePredicate pPredicate, DeserializationContext pDeserializationContext) {
-      ContextAwarePredicate contextawarepredicate = EntityPredicate.fromJson(pJson, "villager", pDeserializationContext);
-      ItemPredicate itempredicate = ItemPredicate.fromJson(pJson.get("item"));
-      return new COTWTradeTrigger.TriggerInstance(this.id, pPredicate, contextawarepredicate, itempredicate);
+   public Codec<TriggerInstance> codec() {
+      return TriggerInstance.CODEC;
    }
 
    public <T extends Entity & COTWVillager> void trigger(ServerPlayer pPlayer, T pVillager, ItemStack pStack) {
@@ -34,38 +30,33 @@ public class COTWTradeTrigger extends SimpleCriterionTrigger<COTWTradeTrigger.Tr
       this.trigger(pPlayer, (triggerInstance) -> triggerInstance.matches(lootcontext, pStack));
    }
 
-   public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-      private final ContextAwarePredicate villager;
-      private final ItemPredicate item;
+   public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ContextAwarePredicate> villager,
+                                 Optional<ItemPredicate> item) implements SimpleCriterionTrigger.SimpleInstance {
+      public static final Codec<TriggerInstance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                      EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
+                      EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("villager").forGetter(TriggerInstance::villager),
+                      ItemPredicate.CODEC.optionalFieldOf("item").forGetter(TriggerInstance::item))
+              .apply(instance, TriggerInstance::new));
 
-      public TriggerInstance(ResourceLocation location, ContextAwarePredicate pPlayer, ContextAwarePredicate pVillager, ItemPredicate pItem) {
-         super(location, pPlayer);
-         this.villager = pVillager;
-         this.item = pItem;
+      public static Criterion<TriggerInstance> tradedWithVillager() {
+         return CriterionInit.TRADE.get().createCriterion(new TriggerInstance(Optional.empty(), Optional.empty(), Optional.empty()));
       }
 
-      public static COTWTradeTrigger.TriggerInstance tradedWithVillager() {
-         return new COTWTradeTrigger.TriggerInstance(CriterionInit.TRADE.id, ContextAwarePredicate.ANY, ContextAwarePredicate.ANY, ItemPredicate.ANY);
-      }
-
-      public static COTWTradeTrigger.TriggerInstance tradedWithVillager(EntityPredicate.Builder pVillager) {
-         return new COTWTradeTrigger.TriggerInstance(CriterionInit.TRADE.id, EntityPredicate.wrap(pVillager.build()), ContextAwarePredicate.ANY, ItemPredicate.ANY);
+      public static Criterion<TriggerInstance> tradedWithVillager(EntityPredicate.Builder pVillager) {
+         return CriterionInit.TRADE.get().createCriterion(new TriggerInstance(Optional.of(EntityPredicate.wrap(pVillager)), Optional.empty(), Optional.empty()));
       }
 
       public boolean matches(LootContext pContext, ItemStack pStack) {
-         if (!this.villager.matches(pContext)) {
+         if (this.villager.isPresent() && !this.villager.get().matches(pContext)) {
             return false;
-         } else {
-            return this.item.matches(pStack);
          }
+         return this.item.isEmpty() || this.item.get().test(pStack);
       }
 
       @Override
-      public JsonObject serializeToJson(SerializationContext pConditions) {
-         JsonObject jsonobject = super.serializeToJson(pConditions);
-         jsonobject.add("item", this.item.serializeToJson());
-         jsonobject.add("villager", this.villager.toJson(pConditions));
-         return jsonobject;
+      public void validate(CriterionValidator validator) {
+         SimpleCriterionTrigger.SimpleInstance.super.validate(validator);
+         validator.validateEntity(this.villager, ".villager");
       }
    }
 }

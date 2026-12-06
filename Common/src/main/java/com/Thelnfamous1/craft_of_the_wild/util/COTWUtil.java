@@ -34,7 +34,6 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.item.enchantment.ProtectionEnchantment;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -424,7 +423,7 @@ public class COTWUtil {
             double knockbackPower = (1.0D - d12) * seenPercent;
             double knockbackFactor;
             if (entity instanceof LivingEntity livingentity) {
-                knockbackFactor = ProtectionEnchantment.getExplosionKnockbackAfterDampener(livingentity, knockbackPower);
+                knockbackFactor = knockbackPower * (1.0D - livingentity.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE));
             } else {
                 knockbackFactor = knockbackPower;
             }
@@ -457,22 +456,22 @@ public class COTWUtil {
     }
 
     public static double calculateAttributeModifierValue(double baseValue, Attribute attribute, Collection<AttributeModifier> modifiers){
-        Collection<AttributeModifier> additions = modifiers.stream().filter(mod -> mod.getOperation() == AttributeModifier.Operation.ADDITION).toList();
-        Collection<AttributeModifier> multiplyBases = modifiers.stream().filter(mod -> mod.getOperation() == AttributeModifier.Operation.MULTIPLY_BASE).toList();
-        Collection<AttributeModifier> multiplyTotals = modifiers.stream().filter(mod -> mod.getOperation() == AttributeModifier.Operation.MULTIPLY_TOTAL).toList();
+        Collection<AttributeModifier> additions = modifiers.stream().filter(mod -> mod.operation() == AttributeModifier.Operation.ADD_VALUE).toList();
+        Collection<AttributeModifier> multiplyBases = modifiers.stream().filter(mod -> mod.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_BASE).toList();
+        Collection<AttributeModifier> multiplyTotals = modifiers.stream().filter(mod -> mod.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL).toList();
 
         for(AttributeModifier attributemodifier : additions) {
-            baseValue += attributemodifier.getAmount();
+            baseValue += attributemodifier.amount();
         }
 
         double d1 = baseValue;
 
         for(AttributeModifier attributemodifier1 : multiplyBases) {
-            d1 += baseValue * attributemodifier1.getAmount();
+            d1 += baseValue * attributemodifier1.amount();
         }
 
         for(AttributeModifier attributemodifier2 : multiplyTotals) {
-            d1 *= 1.0D + attributemodifier2.getAmount();
+            d1 *= 1.0D + attributemodifier2.amount();
         }
 
         return attribute.sanitizeValue(d1);

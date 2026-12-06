@@ -37,7 +37,10 @@ public class COTWPathFinder extends PathFinder {
         public PatchedPath(Path original) {
             super(copyPathPoints(original), original.getTarget(), original.canReach());
             // Needed so DebugUtils / the vanilla DebugRenderer works properly for this subclass of Path
-            ((PathAccessor)this).callSetDebug(original.getOpenSet(), original.getClosedSet(), ((PathAccessor)original).getTargetNodes());
+            Path.DebugData debugData = original.debugData();
+            if (debugData != null) {
+                ((PathAccessor)this).callSetDebug(debugData.openSet(), debugData.closedSet(), debugData.targetNodes());
+            }
         }
 
         @Override

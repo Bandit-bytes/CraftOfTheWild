@@ -1,5 +1,7 @@
 package com.Thelnfamous1.craft_of_the_wild.item;
 
+import com.Thelnfamous1.craft_of_the_wild.init.DataComponentInit;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -13,7 +15,7 @@ public interface AlternateArmor {
     Map<String, ResourceLocation> ARMOR_LOCATION_CACHE = new HashMap<>();
 
     static boolean usingAlternate(ItemStack stack){
-        return stack.hasTag() && stack.getTag().getBoolean("UseAlternate");
+        return stack.getOrDefault(DataComponentInit.USE_ALTERNATE.get(), false);
     }
 
     static ItemStack createAlternate(ItemStack stack){
@@ -28,7 +30,7 @@ public interface AlternateArmor {
     }
 
     static void setUseAlternate(ItemStack stack, boolean useAlternate){
-        stack.getOrCreateTag().putBoolean("UseAlternate", useAlternate);
+        stack.set(DataComponentInit.USE_ALTERNATE.get(), useAlternate ? Boolean.TRUE : null);
     }
 
     static ResourceLocation getArmorTextureResource(ItemStack stack, @Nullable String type){
@@ -37,7 +39,7 @@ public interface AlternateArmor {
         ResourceLocation resourcelocation = AlternateArmor.ARMOR_LOCATION_CACHE.get(textureStr);
 
         if (resourcelocation == null) {
-            resourcelocation = new ResourceLocation(textureStr);
+            resourcelocation = ResourceLocation.parse(textureStr);
             AlternateArmor.ARMOR_LOCATION_CACHE.put(textureStr, resourcelocation);
         }
 
@@ -46,13 +48,11 @@ public interface AlternateArmor {
 
     default String getArmorTexture(ItemStack stack, @Nullable String type){
         HylianAlternateArmorItem item = (HylianAlternateArmorItem)stack.getItem();
-        String texture = item.getMaterial().getName();
-        String domain = "minecraft";
-        int idx = texture.indexOf(':');
-        if (idx != -1) {
-            domain = texture.substring(0, idx);
-            texture = texture.substring(idx + 1);
-        }
+        // An armor material's id is also its texture name
+        ResourceLocation materialId = item.getMaterial().unwrapKey().map(ResourceKey::location)
+                .orElse(ResourceLocation.withDefaultNamespace("leather"));
+        String domain = materialId.getNamespace();
+        String texture = materialId.getPath();
         boolean isHoodDown = usingAlternate(stack);
         return String.format(Locale.ROOT, "%s:textures/models/armor/%s_layer_%d%s%s.png",
                 domain,

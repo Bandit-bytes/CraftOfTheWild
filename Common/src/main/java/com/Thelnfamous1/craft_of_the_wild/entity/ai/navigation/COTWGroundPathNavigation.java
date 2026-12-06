@@ -1,12 +1,13 @@
 package com.Thelnfamous1.craft_of_the_wild.entity.ai.navigation;
 
+import net.minecraft.world.level.pathfinder.PathfindingContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.pathfinder.PathFinder;
@@ -111,6 +112,7 @@ public class COTWGroundPathNavigation extends GroundPathNavigation {
             tNext[i] = tDelta[i] < Float.POSITIVE_INFINITY ? tDelta[i] * dist : Float.POSITIVE_INFINITY;
         }
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        final PathfindingContext context = new PathfindingContext(this.level, this.mob);
         do {
             // stepForward
             int axis = (tNext[0] < tNext[1]) ?
@@ -138,14 +140,14 @@ public class COTWGroundPathNavigation extends GroundPathNavigation {
                 for (int z = z0; z != z1; z += stepz) {
                     for (int y = y0; y != y1; y += stepy) {
                         BlockState block = this.level.getBlockState(pos.set(x, y, z));
-                        if (!block.isPathfindable(this.level, pos, PathComputationType.LAND)) return false;
+                        if (!block.isPathfindable(PathComputationType.LAND)) return false;
                     }
-                    BlockPathTypes below = this.customNodeEvaluator.getBlockPathTypeWithCustomEntitySize(this.level, x, y0 - 1, z, this.mob, 1, 1, 1);
-                    if (below == BlockPathTypes.WATER || below == BlockPathTypes.LAVA || below == BlockPathTypes.OPEN) return false;
-                    BlockPathTypes in = this.customNodeEvaluator.getBlockPathTypeWithCustomEntitySize(this.level, x, y0, z, this.mob, 1, y1 - y0, 1);
+                    PathType below = this.customNodeEvaluator.getBlockPathTypeWithCustomEntitySize(context, x, y0 - 1, z, this.mob, 1, 1, 1);
+                    if (below == PathType.WATER || below == PathType.LAVA || below == PathType.OPEN) return false;
+                    PathType in = this.customNodeEvaluator.getBlockPathTypeWithCustomEntitySize(context, x, y0, z, this.mob, 1, y1 - y0, 1);
                     float priority = this.mob.getPathfindingMalus(in);
                     if (priority < 0.0F || priority >= 8.0F) return false;
-                    if (in == BlockPathTypes.DAMAGE_FIRE || in == BlockPathTypes.DANGER_FIRE || in == BlockPathTypes.DAMAGE_OTHER) return false;
+                    if (in == PathType.DAMAGE_FIRE || in == PathType.DANGER_FIRE || in == PathType.DAMAGE_OTHER) return false;
                 }
             }
         } while (t <= max_t);

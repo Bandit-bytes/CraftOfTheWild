@@ -4,6 +4,8 @@ import com.Thelnfamous1.craft_of_the_wild.init.ItemInit;
 import com.google.common.collect.ImmutableMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -13,13 +15,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionBrewing;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class COTWVillagerTrades {
     public static final Int2ObjectMap<VillagerTrades.ItemListing[]> BEEDLE_TRADES = toIntMap(
@@ -137,8 +142,8 @@ public class COTWVillagerTrades {
         @Nullable
         @Override
         public MerchantOffer getOffer(Entity pTrader, RandomSource pRandom) {
-            ItemStack itemstack = new ItemStack(this.item, this.cost);
-            return new MerchantOffer(itemstack, new ItemStack(this.emerald, this.emeraldCount), this.maxUses, this.villagerXp, this.priceMultiplier);
+            ItemCost itemcost = new ItemCost(this.item, this.cost);
+            return new MerchantOffer(itemcost, new ItemStack(this.emerald, this.emeraldCount), this.maxUses, this.villagerXp, this.priceMultiplier);
         }
     }
 
@@ -180,7 +185,7 @@ public class COTWVillagerTrades {
         @Nullable
         @Override
         public MerchantOffer getOffer(Entity pTrader, RandomSource pRandom) {
-            return new MerchantOffer(new ItemStack(this.emerald, this.emeraldCost), new ItemStack(this.fromItem.getItem(), this.fromCount), new ItemStack(this.toItem.getItem(), this.toCount), this.maxUses, this.villagerXp, this.priceMultiplier);
+            return new MerchantOffer(new ItemCost(this.emerald, this.emeraldCost), Optional.of(new ItemCost(this.fromItem.getItem(), this.fromCount)), new ItemStack(this.toItem.getItem(), this.toCount), this.maxUses, this.villagerXp, this.priceMultiplier);
         }
     }
 
@@ -242,7 +247,7 @@ public class COTWVillagerTrades {
         @Nullable
         @Override
         public MerchantOffer getOffer(Entity pTrader, RandomSource pRandom) {
-            return new MerchantOffer(new ItemStack(this.emerald, this.emeraldCost), new ItemStack(this.itemStack.getItem(), this.numberOfItems), this.maxUses, this.villagerXp, this.priceMultiplier);
+            return new MerchantOffer(new ItemCost(this.emerald, this.emeraldCost), new ItemStack(this.itemStack.getItem(), this.numberOfItems), this.maxUses, this.villagerXp, this.priceMultiplier);
         }
     }
 
@@ -278,11 +283,13 @@ public class COTWVillagerTrades {
         @Nullable
         @Override
         public MerchantOffer getOffer(Entity pTrader, RandomSource pRandom) {
-            ItemStack itemstack = new ItemStack(this.emerald, this.emeraldCost);
-            List<Potion> list = BuiltInRegistries.POTION.stream().filter((potion) -> !potion.getEffects().isEmpty() && PotionBrewing.isBrewablePotion(potion)).toList();
-            Potion potion = list.get(pRandom.nextInt(list.size()));
-            ItemStack itemstack1 = PotionUtils.setPotion(new ItemStack(this.toItem.getItem(), this.toCount), potion);
-            return new MerchantOffer(itemstack, new ItemStack(this.fromItem, this.fromCount), itemstack1, this.maxUses, this.villagerXp, this.priceMultiplier);
+            ItemCost itemcost = new ItemCost(this.emerald, this.emeraldCost);
+            PotionBrewing potionBrewing = pTrader.level().potionBrewing();
+            List<Holder<Potion>> list = BuiltInRegistries.POTION.holders().filter((potion) -> !potion.value().getEffects().isEmpty() && potionBrewing.isBrewablePotion(potion)).collect(Collectors.toList());
+            Holder<Potion> potion = list.get(pRandom.nextInt(list.size()));
+            ItemStack itemstack1 = new ItemStack(this.toItem.getItem(), this.toCount);
+            itemstack1.set(DataComponents.POTION_CONTENTS, new PotionContents(potion));
+            return new MerchantOffer(itemcost, Optional.of(new ItemCost(this.fromItem, this.fromCount)), itemstack1, this.maxUses, this.villagerXp, this.priceMultiplier);
         }
     }
 }

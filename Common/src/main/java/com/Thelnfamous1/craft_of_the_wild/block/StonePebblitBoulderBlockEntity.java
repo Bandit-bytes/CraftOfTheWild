@@ -1,5 +1,6 @@
 package com.Thelnfamous1.craft_of_the_wild.block;
 
+import net.minecraft.core.HolderLookup;
 import com.Thelnfamous1.craft_of_the_wild.COTWCommon;
 import com.Thelnfamous1.craft_of_the_wild.Constants;
 import com.Thelnfamous1.craft_of_the_wild.entity.BlockDisguise;
@@ -49,10 +50,10 @@ public class StonePebblitBoulderBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         if(tag.contains("boulder_spawns", CompoundTag.TAG_STRING)){
-            ResourceLocation resourcelocation = new ResourceLocation(tag.getString("boulder_spawns"));
+            ResourceLocation resourcelocation = ResourceLocation.parse(tag.getString("boulder_spawns"));
             this.stonePebblitBoulderSpawns = TagKey.create(Registries.ENTITY_TYPE, resourcelocation);
         }
         if(tag.contains("spawned")){
@@ -61,8 +62,8 @@ public class StonePebblitBoulderBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         if(this.stonePebblitBoulderSpawns != null){
             tag.putString("boulder_spawns", this.stonePebblitBoulderSpawns.location().toString());
         }
@@ -84,7 +85,7 @@ public class StonePebblitBoulderBlockEntity extends BlockEntity {
                 Optional<Holder<EntityType<?>>> randomPebblitType = BuiltInRegistries.ENTITY_TYPE.getTag(this.stonePebblitBoulderSpawns).flatMap((entityTypeNamed) -> entityTypeNamed.getRandomElement(serverLevel.getRandom()));
                 randomPebblitType.ifPresent(pebblitType -> {
                     COTWCommon.debug(Constants.DEBUG_STONE_TALUS_BOULDER, "Attempting to spawn {} at stone pebblit boulder at {}", pebblitType, blockPos);
-                    Entity spawned = pebblitType.value().spawn(serverLevel, null, pebblit -> {
+                    Entity spawned = pebblitType.value().spawn(serverLevel, pebblit -> {
                         if(pebblit instanceof BlockDisguise blockDisguise){
                             blockDisguise.setDisguiseBlockState(blockState);
                         }

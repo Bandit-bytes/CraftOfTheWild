@@ -1,5 +1,6 @@
 package com.Thelnfamous1.craft_of_the_wild.entity.pebblit;
 
+import com.Thelnfamous1.craft_of_the_wild.duck.CustomDimensionsEntity;
 import com.Thelnfamous1.craft_of_the_wild.COTWCommon;
 import com.Thelnfamous1.craft_of_the_wild.Constants;
 import com.Thelnfamous1.craft_of_the_wild.entity.*;
@@ -17,6 +18,7 @@ import com.Thelnfamous1.craft_of_the_wild.util.COTWUtil;
 import com.google.common.collect.Sets;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -75,14 +77,14 @@ import net.tslat.smartbrainlib.api.core.sensor.vanilla.NearbyLivingEntitySensor;
 import net.tslat.smartbrainlib.util.BrainUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimatableManager;
 
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
 
-public class StonePebblit extends COTWMonster<StonePebblitAttackType> implements SmartBrainOwner<StonePebblit>, StoneTalusLike, BlockDisguise {
+public class StonePebblit extends COTWMonster<StonePebblitAttackType> implements SmartBrainOwner<StonePebblit>, StoneTalusLike, BlockDisguise, CustomDimensionsEntity {
     public static final float LOGICAL_SCALE = 1F/2F; // desired target is 1
     public static final float VISUAL_SCALE = 1F/2F; // desired target is 1
     protected static final EntityDataAccessor<BlockState> DATA_DISGUISE_BLOCK_STATE = SynchedEntityData.defineId(StonePebblit.class, EntityDataSerializers.BLOCK_STATE);
@@ -107,7 +109,7 @@ public class StonePebblit extends COTWMonster<StonePebblitAttackType> implements
                 .add(Attributes.MAX_HEALTH, 5.0D)
                 .add(Attributes.ATTACK_DAMAGE, 3.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D)
-                .add(AttributeInit.PROJECTILE_RESISTANCE.get(), 1.0D)
+                .add(AttributeInit.PROJECTILE_RESISTANCE.asHolder(), 1.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.35D);
     }
 
@@ -130,7 +132,7 @@ public class StonePebblit extends COTWMonster<StonePebblitAttackType> implements
             return false;
         }
         if(pSource.is(DamageTypeTags.IS_PROJECTILE)){
-            pAmount -= pAmount * this.getAttributeValue(AttributeInit.PROJECTILE_RESISTANCE.get());
+            pAmount -= pAmount * this.getAttributeValue(AttributeInit.PROJECTILE_RESISTANCE.asHolder());
         }
         return super.hurt(pSource, pAmount);
     }
@@ -172,12 +174,10 @@ public class StonePebblit extends COTWMonster<StonePebblitAttackType> implements
         }
     }
 
+    @Nullable
     @Override
-    public EntityDimensions getDimensions(Pose $$0) {
-        if(this.hasBlockDisguise()){
-            return BLOCK_DISGUISE_DIMENSIONS;
-        }
-        return super.getDimensions($$0);
+    public EntityDimensions craft_of_the_wild$getCustomDimensions(Pose pose) {
+        return this.hasBlockDisguise() ? BLOCK_DISGUISE_DIMENSIONS : null;
     }
 
     @Override
@@ -303,10 +303,10 @@ public class StonePebblit extends COTWMonster<StonePebblitAttackType> implements
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_ATTACK_TYPE_ID, OptionalInt.empty());
-        this.entityData.define(DATA_DISGUISE_BLOCK_STATE, Blocks.STONE.defaultBlockState());
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_ATTACK_TYPE_ID, OptionalInt.empty());
+        builder.define(DATA_DISGUISE_BLOCK_STATE, Blocks.STONE.defaultBlockState());
     }
 
     @Override
@@ -329,10 +329,10 @@ public class StonePebblit extends COTWMonster<StonePebblitAttackType> implements
 
     @Override
     @Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, @Nullable SpawnGroupData pSpawnData, @javax.annotation.Nullable CompoundTag pDataTag) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, @Nullable SpawnGroupData pSpawnData) {
         COTWCommon.debug(Constants.DEBUG_STONE_PEBBLIT, "Spawned {} at {}", this, this.blockPosition());
 
-        return super.finalizeSpawn(pLevel, pDifficulty, pReason, pSpawnData, pDataTag);
+        return super.finalizeSpawn(pLevel, pDifficulty, pReason, pSpawnData);
     }
 
 
@@ -452,9 +452,11 @@ public class StonePebblit extends COTWMonster<StonePebblitAttackType> implements
             int j2 = Mth.floor(this.getZ() - (double)explosionDiameter - 1.0D);
             int j1 = Mth.floor(this.getZ() + (double)explosionDiameter + 1.0D);
             List<Entity> targets = this.level().getEntities(this, new AABB(k1, i2, j2, l1, i1, j1));
+            // Only used to ask targets whether they ignore it; it is never detonated
+            Explosion explosion = new Explosion(this.level(), this, this.getX(), this.getY(), this.getZ(), explosionRadius, false, Explosion.BlockInteraction.KEEP);
             targets.forEach(target -> {
                 boolean canTarget = !(target instanceof LivingEntity victim) || COTWAttacker.AREA_OF_EFFECT_TARGETING_CONDITIONS.test(this, victim);
-                if(!target.ignoreExplosion() && canTarget){
+                if(!target.ignoreExplosion(explosion) && canTarget){
                     target.hurt(this.level().damageSources().explosion(this, null), 6.0F);
                     this.doPostDamageEffects(target);
                     Vec3 explosionKnockbackVector = COTWUtil.createExplosionKnockbackVector(this.position(), target, explosionDiameter);
@@ -465,7 +467,7 @@ public class StonePebblit extends COTWMonster<StonePebblitAttackType> implements
                 }
             });
             COTWUtil.spawnVanillaExplosionParticles((ServerLevel) this.level(), explosionRadius, this.position());
-            COTWUtil.playVanillaExplosionSound(this, SoundEvents.GENERIC_EXPLODE, 1.0F);
+            COTWUtil.playVanillaExplosionSound(this, SoundEvents.GENERIC_EXPLODE.value(), 1.0F);
         }
     }
 
@@ -482,7 +484,7 @@ public class StonePebblit extends COTWMonster<StonePebblitAttackType> implements
 
     @Override
     protected Brain.Provider<?> brainProvider() {
-        return new SmartBrainProvider<>(this, true, false);
+        return new SmartBrainProvider<>(this);
     }
 
     @Override
@@ -547,7 +549,7 @@ public class StonePebblit extends COTWMonster<StonePebblitAttackType> implements
                             .behaviours(
                                     new CustomBehaviour<StonePebblit>(pebblit -> {
                                         BlockState disguiseBlockState = pebblit.getDisguiseBlockState();
-                                        if(disguiseBlockState.shouldSpawnParticlesOnBreak()){
+                                        if(disguiseBlockState.shouldSpawnTerrainParticles()){
                                             pebblit.level().levelEvent(null, LevelEvent.PARTICLES_DESTROY_BLOCK, pebblit.blockPosition(), Block.getId(disguiseBlockState));
                                         }
                                         pebblit.setDisguiseBlockState(Blocks.AIR.defaultBlockState());
