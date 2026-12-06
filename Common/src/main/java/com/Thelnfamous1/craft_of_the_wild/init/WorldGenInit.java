@@ -260,7 +260,8 @@ public class WorldGenInit {
                         new RandomSpreadStructurePlacement(Vec3i.ZERO, StructurePlacement.FrequencyReductionMethod.DEFAULT, 1.0F,
                                 49016397, Optional.of(awayFromVillages),
                                 34, 8, RandomSpreadType.LINEAR)));
-        // boulders
+        // Boulders, the only source of Taluses: one try per 16x16-chunk cell, at least 6 chunks apart. If the picked boulder
+        // can't generate in that biome, the game tries the other two, so Igneo entries don't cost overworld boulders.
         context.register(
                 STONE_TALUS_BOULDERS_SS,
                 new StructureSet(List.of(
@@ -268,7 +269,7 @@ public class WorldGenInit {
                         StructureSet.entry(structureLookup.getOrThrow(FROST_TALUS_BOULDER_STRUCTURE)),
                         StructureSet.entry(structureLookup.getOrThrow(IGNEO_TALUS_BOULDER_STRUCTURE))),
                         new RandomSpreadStructurePlacement(
-                                32, 12,
+                                16, 6,
                                 RandomSpreadType.LINEAR, 192837465)));
         context.register(
                 FANG_AND_BONE_SS,
