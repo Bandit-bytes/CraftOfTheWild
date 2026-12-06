@@ -1,0 +1,37 @@
+{
+  "parent": "craft_of_the_wild:adventure/root",
+  "criteria": {
+    "trade_with_kilton": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "craft_of_the_wild:kilton"
+            }
+          }
+        ]
+      },
+      "trigger": "craft_of_the_wild:villager_trade"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.craft_of_the_wild.adventure.trade_with_kilton..description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "craft_of_the_wild:mon"
+    },
+    "title": {
+      "translate": "advancements.craft_of_the_wild.adventure.trade_with_kilton.title"
+    }
+  },
+  "requirements": [
+    [
+      "trade_with_kilton"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

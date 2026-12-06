@@ -1,0 +1,8 @@
+{
+  "comparator_output": 14,
+  "description": {
+    "translate": "item.craft_of_the_wild.music_disc_of_the_wild.desc"
+  },
+  "length_in_seconds": 66.0,
+  "sound_event": "craft_of_the_wild:music_of_the_wild"
+}

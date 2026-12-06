@@ -1,0 +1,37 @@
+{
+  "parent": "craft_of_the_wild:adventure/root",
+  "criteria": {
+    "defeat_stone_talus": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "craft_of_the_wild:stone_talus"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.craft_of_the_wild.adventure.defeat_stone_talus.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "minecraft:cobblestone"
+    },
+    "title": {
+      "translate": "advancements.craft_of_the_wild.adventure.defeat_stone_talus.title"
+    }
+  },
+  "requirements": [
+    [
+      "defeat_stone_talus"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -3,7 +3,7 @@
   "base": {
     "parent": "craft_of_the_wild:item/wooden_mop_gui"
   },
-  "loader": "forge:separate_transforms",
+  "loader": "neoforge:separate_transforms",
   "perspectives": {
     "firstperson_lefthand": {
       "parent": "craft_of_the_wild:item/wooden_mop_handheld"
