@@ -2,8 +2,8 @@ package com.Thelnfamous1.craft_of_the_wild.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import software.bernie.geckolib.animatable.GeoAnimatable;
@@ -16,8 +16,13 @@ public class COTWMobRenderer<T extends LivingEntity & GeoAnimatable> extends Geo
     }
 
     @Override
-    protected void applyRotations(T animatable, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTick) {
-        // Same logic as super, but removed all handling for Pose.SLEEPING
+    protected void applyRotations(T animatable, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTick, float nativeScale) {
+        // Same logic as super, but removed all handling for Pose.SLEEPING:
+        // our sleeping mobs play their own animation instead of lying down like a player in bed
+
+        if (this.isShaking(animatable)) {
+            rotationYaw += (float) (Math.cos(animatable.tickCount * 3.25d) * Math.PI * 0.4d);
+        }
 
         poseStack.mulPose(Axis.YP.rotationDegrees(180f - rotationYaw));
 
@@ -28,13 +33,9 @@ public class COTWMobRenderer<T extends LivingEntity & GeoAnimatable> extends Geo
         } else if (animatable.isAutoSpinAttack()) {
             poseStack.mulPose(Axis.XP.rotationDegrees(-90f - animatable.getXRot()));
             poseStack.mulPose(Axis.YP.rotationDegrees((animatable.tickCount + partialTick) * -75f));
-        } else if (animatable.hasCustomName()) {
-            String name = animatable.getName().getString();
-            name = ChatFormatting.stripFormatting(name);
-            if (name != null && (name.equals("Dinnerbone") || name.equalsIgnoreCase("Grumm"))) {
-                poseStack.translate(0, animatable.getBbHeight() + 0.1f, 0);
-                poseStack.mulPose(Axis.ZP.rotationDegrees(180f));
-            }
+        } else if (LivingEntityRenderer.isEntityUpsideDown(animatable)) {
+            poseStack.translate(0, (animatable.getBbHeight() + 0.1f) / nativeScale, 0);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(180f));
         }
     }
 }

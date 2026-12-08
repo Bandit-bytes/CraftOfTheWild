@@ -1,3 +1,8 @@
+### Version 1.11.2
+
+#### Fixed
+- A sleeping Talus rests underground again instead of lying on its side on the surface, and Beedle no longer tips over when asleep.
+
 ### Version 1.11.1
 
 #### Added
