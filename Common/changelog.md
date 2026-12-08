@@ -1,3 +1,8 @@
+### Version 1.11.2
+
+#### Fixed
+- Opening a horse's inventory no longer crashes the game (Fabric).
+
 ### Version 1.11.1
 
 #### Added

@@ -13,7 +13,6 @@
     "EntityAccessor",
     "EntityMixin",
     "FeaturePoolElementAccessor",
-    "HorseInventoryMenuAccessor",
     "HorseInventoryMenuMixin",
     "HorseInventoryMenuSaddleSlotMixin",
     "HorseMixin",
