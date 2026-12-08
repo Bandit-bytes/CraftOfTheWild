@@ -1,3 +1,8 @@
+### Version 1.11.3
+
+#### Fixed
+- An Icy Rocky Ballad is now credited to NexusHelium, who made it.
+
 ### Version 1.11.2
 
 #### Fixed
